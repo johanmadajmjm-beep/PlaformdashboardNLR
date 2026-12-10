@@ -66,3 +66,21 @@
   }
   if(document.body) build(); else document.addEventListener('DOMContentLoaded', build);
 })();
+
+/* Deep link: halaman ?kode=KODE_ANAK langsung membuka tab Detail anak tersebut. */
+;(function(){
+  try{
+    var k=new URLSearchParams(location.search).get('kode'); if(!k) return;
+    var n=0, iv=setInterval(function(){
+      n++;
+      try{
+        if(typeof S!=='undefined' && S && S.anak && S.anak.length && typeof render==='function'){
+          clearInterval(iv);
+          var i=S.anak.findIndex(function(a){return a.kode===k;});
+          if(i>=0){ S.sel=i; S.tab=2; render(); }
+        }
+      }catch(e){}
+      if(n>100) clearInterval(iv);
+    },100);
+  }catch(e){}
+})();
