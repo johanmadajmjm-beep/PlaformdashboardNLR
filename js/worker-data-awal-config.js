@@ -1,5 +1,4 @@
-/* ===== KONFIGURASI: ganti URL dan token ===== */
-const API_URL = 'PASTE_GAS_URL_DISINI';
-const TOKEN   = 'PASTE_TOKEN_DISINI';
-const SCN     = 'manggarai';
-/* ========================================== */
+/* ===== KONFIGURASI ===== */
+const API_URL = 'https://script.google.com/macros/s/AKfycbwSsDYNSZVJwufe2U9yI-KpbYKILdtDmrfYqtI4_oyD-QMOACI2sl0zOG-OyYCXXPy1bw/exec';
+const TOKEN   = '';   // kosongkan jika API_KEY belum dibuat di Script Properties
+/* ======================= */
