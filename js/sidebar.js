@@ -5,7 +5,7 @@
     {t:'Beranda', h:'index.html'},
     {t:'Data Awal', h:'pages/worker-data-awal.html'},
     {t:'Observasi', h:'pages/worker-obs.html'},
-    {t:'Perencanaan', h:null},
+    {t:'Perencanaan', h:'pages/worker-per.html'},
     {t:'Buku Harian', h:null},
     {t:'Evaluasi Menengah', h:null},
     {t:'Evaluasi Akhir', h:null}
