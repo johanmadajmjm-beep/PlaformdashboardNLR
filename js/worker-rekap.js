@@ -145,16 +145,41 @@ function listRows(){
 }
 function listTable(){
   const L = listRows();
-  return '<div class="sub" style="margin-bottom:8px">'+L.length+' anak</div><div class="card"><div class="scroll"><table><thead><tr><th>Nama Anak</th><th>ID Anak</th><th>JK</th><th>Umur</th><th>Ragam Disabilitas</th><th>Program</th><th>SCN</th><th>Nama CBR</th></tr></thead><tbody>'
-    + (L.length ? L.map(a=>'<tr><td>'+esc(a.nama||'-')+'</td><td>'+esc(a.kode)+'</td><td>'+esc(a.jk||'-')+'</td><td>'+(a.umur===''?'-':esc(a.umur)+' th')+'</td><td>'+esc(a.ragam||'-')+'</td><td>'+esc(a.prog||'-')+'</td><td>'+esc(a.scn||'-')+'</td><td>'+esc(a.cbr||'-')+'</td></tr>').join('') : '<tr><td colspan="8">Tidak ada data.</td></tr>')
+  return '<div class="sub" style="margin-bottom:8px">'+L.length+' anak</div><div class="card"><div class="scroll"><table><thead><tr><th>Nama Anak</th><th>JK</th><th>Umur</th><th>Ragam Disabilitas</th><th>Program</th><th>SCN</th><th>Nama CBR</th></tr></thead><tbody>'
+    + (L.length ? L.map(a=>'<tr><td>'+esc(a.nama||'-')+'<div class="meta">'+esc(a.kode)+'</div></td><td>'+esc(a.jk||'-')+'</td><td>'+(a.umur===''?'-':esc(a.umur)+' th')+'</td><td>'+esc(a.ragam||'-')+'</td><td>'+esc(a.prog||'-')+'</td><td>'+esc(a.scn||'-')+'</td><td>'+esc(a.cbr||'-')+'</td></tr>').join('') : '<tr><td colspan="7">Tidak ada data.</td></tr>')
     + '</tbody></table></div></div>'
     + '<div class="sub" style="margin-top:8px">Tanda - berarti belum ada datanya di form yang sudah diisi. Umur dan ragam disabilitas diambil dari Profil Data Awal, lalu Logbook MYP, lalu SEL. Anak yang baru mengisi PPDP KUBIK belum punya umur, ragam disabilitas, dan SCN di form itu.</div>';
 }
+/* Unduh Excel: baris yang sedang tampil (ikut filter SCN dan pencarian), kolom sama dengan tabel. Pustaka SheetJS dimuat saat tombol ditekan. */
+const XL_HEAD = ['Nama Anak','ID Anak','JK','Umur','Ragam Disabilitas','Program','SCN','Nama CBR'];
+function listAoa(L){
+  return [XL_HEAD].concat(L.map(a=>[a.nama||'-', a.kode, a.jk||'-', a.umur===''?'-':a.umur, a.ragam||'-', a.prog||'-', a.scn||'-', a.cbr||'-']));
+}
+function listWb(L){
+  const ws = XLSX.utils.aoa_to_sheet(listAoa(L));
+  ws['!cols'] = [{wch:28},{wch:14},{wch:11},{wch:7},{wch:30},{wch:14},{wch:14},{wch:24}];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'List Anak');
+  return wb;
+}
+function dlList(){
+  const msg = $('#lm'), L = listRows();
+  const go = () => { try{ XLSX.writeFile(listWb(L), 'List_Anak_'+new Date().toISOString().slice(0,10)+'.xlsx'); if(msg) msg.textContent = L.length+' anak diunduh.'; }catch(e){ if(msg) msg.textContent = 'Gagal membuat file: '+e.message; } };
+  if(window.XLSX) return go();
+  if(msg) msg.textContent = 'Menyiapkan file...';
+  const s = document.createElement('script');
+  s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+  s.onload = go;
+  s.onerror = () => { if(msg) msg.textContent = 'Gagal memuat pustaka Excel. Cek koneksi internet lalu coba lagi.'; };
+  document.head.appendChild(s);
+}
+
 function tab4(){
-  return '<div class="row"><input id="lq" type="search" placeholder="Cari nama, kode, atau CBR" value="'+esc(S.q)+'"><select id="ls"><option value="">Semua SCN</option>'+allScn().map(s=>'<option value="'+esc(s)+'"'+(S.s4===s?' selected':'')+'>'+esc(s)+'</option>').join('')+'</select></div><div id="lt">'+listTable()+'</div>';
+  return '<div class="row"><input id="lq" type="search" placeholder="Cari nama, kode, atau CBR" value="'+esc(S.q)+'"><select id="ls"><option value="">Semua SCN</option>'+allScn().map(s=>'<option value="'+esc(s)+'"'+(S.s4===s?' selected':'')+'>'+esc(s)+'</option>').join('')+'</select><button id="lx" class="tab" type="button">Unduh Excel</button><span class="meta" id="lm"></span></div><div id="lt">'+listTable()+'</div>';
 }
 function bind4(){
-  const q=$('#lq'), s=$('#ls');
+  const q=$('#lq'), s=$('#ls'), x=$('#lx');
+  if(x) x.addEventListener('click',dlList);
   if(q) q.addEventListener('input',()=>{S.q=q.value;$('#lt').innerHTML=listTable();});
   if(s) s.addEventListener('change',()=>{S.s4=s.value;$('#lt').innerHTML=listTable();});
 }
