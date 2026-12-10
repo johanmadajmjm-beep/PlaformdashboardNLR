@@ -1,0 +1,14 @@
+.rt td,.rt th{white-space:normal;vertical-align:top}
+.rt td.n{min-width:200px}
+.rt td.w{min-width:150px}
+.badge.bad{background:#fbe0e0;color:#b42318}
+.badge.info{background:var(--accent-soft);color:var(--accent)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .badge.bad{background:#3d1f1f;color:#ff9b93}}
+:root[data-theme="dark"] .badge.bad{background:#3d1f1f;color:#ff9b93}
+.btn{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.ghost{background:var(--card);color:var(--accent);border:1px solid var(--accent)}
+.jenis{margin:0 0 14px}
+.jenis>h3{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.note2{font-size:12px;color:var(--muted);margin:6px 0 0}
+.blank{display:inline-block;min-width:60px;border-bottom:1px dashed var(--line)}
