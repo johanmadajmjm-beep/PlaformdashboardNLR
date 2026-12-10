@@ -53,10 +53,10 @@
     }).join('');
     var aside = document.createElement('aside');
     aside.className = 'sb'; aside.id = 'sb';
-    aside.innerHTML = '<div class="sb-brand"><b>Dashboard BEN SCN</b><span>Yayasan Ayo Indonesia</span></div><nav>'+nav+'</nav>';
+    aside.innerHTML = '<div class="sb-brand"><b>Dashboard BEN</b><span>NLR Indonesia</span></div><nav>'+nav+'</nav>';
     var top = document.createElement('div');
     top.className = 'sb-top';
-    top.innerHTML = '<button type="button" aria-label="Buka menu" aria-controls="sb">&#9776;</button><b>Dashboard BEN SCN</b>';
+    top.innerHTML = '<button type="button" aria-label="Buka menu" aria-controls="sb">&#9776;</button><b>Dashboard BEN</b>';
     var scrim = document.createElement('div'); scrim.className = 'sb-scrim';
     document.body.classList.add('has-sb');
     document.body.appendChild(aside); document.body.appendChild(top); document.body.appendChild(scrim);
