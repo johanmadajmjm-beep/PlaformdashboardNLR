@@ -3,6 +3,7 @@
   var base = cs ? cs.src.replace(/js\/sidebar\.js(\?.*)?$/, '') : '';
   var ITEMS = [
     {t:'Beranda', h:'index.html'},
+    {t:'Status Anak', h:'pages/worker-status.html'},
     {t:'Data Awal', h:'pages/worker-data-awal.html'},
     {t:'Observasi', h:'pages/worker-obs.html'},
     {t:'RTL', h:'pages/worker-rtl.html'},
