@@ -66,7 +66,8 @@ function tab1(){
   let h = '<div class="row"><select id="fs"><option value="">Semua SCN</option>'+allScn().map(s=>'<option value="'+esc(s)+'"'+(s===S.scn?' selected':'')+'>'+esc(s)+'</option>').join('')+'</select></div>'
     +'<div class="kpis">'+kpi(kids.length,'anak tercatat')+kpi(grpTot('BEN'),'anak BEN')+kpi(grpTot('KUBIK'),'anak KUBIK')+kpi(grpTot('MYP'),'anak MYP')+'</div>';
   if(!kids.length) return h+'<div class="state">Tidak ada data.</div>';
-  const card = (title,list) => { const ns=list.map(f=>[...f.set].filter(inScn).length), mx=Math.max.apply(null,ns.concat([1]));
+  const mx = Math.max.apply(null, S.d.forms.map(f=>[...f.set].filter(inScn).length).concat([1]));
+  const card = (title,list) => { const ns=list.map(f=>[...f.set].filter(inScn).length);
     return '<div class="card" style="margin-bottom:12px"><h3>'+title+'</h3>'+list.map((f,i)=>bar(f.k,ns[i],mx)).join('')+'</div>'; };
   h += card('Program BEN',S.d.forms.filter(f=>f.g==='BEN'));
   h += card('Program KUBIK',S.d.forms.filter(f=>f.g==='KUBIK'));
