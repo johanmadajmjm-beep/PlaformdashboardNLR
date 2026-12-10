@@ -14,7 +14,8 @@
     {t:'PPDP KUBIK', h:'pages/worker-ppdp.html'},
     {t:'SEL Check My Tree', h:'pages/worker-sel.html'},
     {t:'Logbook MYP', h:'pages/worker-myp.html'},
-    {t:'Sistem Rujukan', h:'pages/worker-sr.html'}
+    {t:'Sistem Rujukan', h:'pages/worker-sr.html'},
+    {t:'Rekap Pengisian', h:'pages/worker-rekap.html'}
   ];
   function isActive(h){
     if(!h) return false;
