@@ -10,7 +10,10 @@
     {t:'Perencanaan', h:'pages/worker-per.html'},
     {t:'Buku Harian', h:'pages/worker-diary.html'},
     {t:'Evaluasi Menengah', h:'pages/worker-eval-menengah.html'},
-    {t:'Evaluasi Akhir', h:'pages/worker-eval-akhir.html'}
+    {t:'Evaluasi Akhir', h:'pages/worker-eval-akhir.html'},
+    {t:'PPDP KUBIK', h:'pages/worker-ppdp.html'},
+    {t:'SEL Check My Tree', h:'pages/worker-sel.html'},
+    {t:'Logbook MYP', h:'pages/worker-myp.html'}
   ];
   function isActive(h){
     if(!h) return false;
