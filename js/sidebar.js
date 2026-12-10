@@ -9,7 +9,7 @@
     {t:'RTL', h:'pages/worker-rtl.html'},
     {t:'Perencanaan', h:'pages/worker-per.html'},
     {t:'Buku Harian', h:'pages/worker-diary.html'},
-    {t:'Evaluasi Menengah', h:null},
+    {t:'Evaluasi Menengah', h:'pages/worker-eval-menengah.html'},
     {t:'Evaluasi Akhir', h:null}
   ];
   function isActive(h){
