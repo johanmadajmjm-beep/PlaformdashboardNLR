@@ -145,8 +145,8 @@ function listRows(){
 }
 function listTable(){
   const L = listRows();
-  return '<div class="sub" style="margin-bottom:8px">'+L.length+' anak</div><div class="card"><div class="scroll"><table><thead><tr><th>Nama Anak</th><th>JK</th><th>Umur</th><th>Ragam Disabilitas</th><th>Program</th><th>SCN</th><th>Nama CBR</th></tr></thead><tbody>'
-    + (L.length ? L.map(a=>'<tr><td>'+esc(a.nama||'-')+'<div class="meta">'+esc(a.kode)+'</div></td><td>'+esc(a.jk||'-')+'</td><td>'+(a.umur===''?'-':esc(a.umur)+' th')+'</td><td>'+esc(a.ragam||'-')+'</td><td>'+esc(a.prog||'-')+'</td><td>'+esc(a.scn||'-')+'</td><td>'+esc(a.cbr||'-')+'</td></tr>').join('') : '<tr><td colspan="7">Tidak ada data.</td></tr>')
+  return '<div class="sub" style="margin-bottom:8px">'+L.length+' anak</div><div class="card"><div class="scroll"><table><thead><tr><th>Nama Anak</th><th>ID Anak</th><th>JK</th><th>Umur</th><th>Ragam Disabilitas</th><th>Program</th><th>SCN</th><th>Nama CBR</th></tr></thead><tbody>'
+    + (L.length ? L.map(a=>'<tr><td>'+esc(a.nama||'-')+'</td><td>'+esc(a.kode)+'</td><td>'+esc(a.jk||'-')+'</td><td>'+(a.umur===''?'-':esc(a.umur)+' th')+'</td><td>'+esc(a.ragam||'-')+'</td><td>'+esc(a.prog||'-')+'</td><td>'+esc(a.scn||'-')+'</td><td>'+esc(a.cbr||'-')+'</td></tr>').join('') : '<tr><td colspan="8">Tidak ada data.</td></tr>')
     + '</tbody></table></div></div>'
     + '<div class="sub" style="margin-top:8px">Tanda - berarti belum ada datanya di form yang sudah diisi. Umur dan ragam disabilitas diambil dari Profil Data Awal, lalu Logbook MYP, lalu SEL. Anak yang baru mengisi PPDP KUBIK belum punya umur, ragam disabilitas, dan SCN di form itu.</div>';
 }
