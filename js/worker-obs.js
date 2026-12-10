@@ -120,7 +120,7 @@ function tab2(){
    +'<div class="card" style="margin-bottom:14px"><h3 style="font-size:18px">'+esc(nm(a))+'</h3><div class="sub">'+esc(a.kode)+' · '+esc(a.scn||'-')+' · CBR: '+esc(pt(a.cbr)||'-')+' · '+esc(a.desa||'-')+'</div>'
    +'<div class="row" style="margin:10px 0 0;align-items:center"><label class="sub" for="oi">Observasi</label><select id="oi">'
    +a.obs.map((x,i)=>'<option value="'+i+'"'+(i===ix?' selected':'')+'>'+esc(x.tgl||'(tanggal kosong)')+' · rata-rata '+f1(allAvg(x))+'</option>').join('')+'</select></div>'
-   +'<div class="legend">Skala ICF 0–4, warna makin pekat = angka makin tinggi'+(prev?' · selisih dibandingkan observasi '+esc(prev.tgl||'sebelumnya'):'')+'</div></div>'
+   +'<div class="legend">Skala ICF 0–4, warna makin pekat = angka makin tinggi = masalah makin berat'+(prev?' · selisih dibandingkan observasi '+esc(prev.tgl||'sebelumnya'):'')+'</div></div>'
    +'<div class="cols">';
   CAT_KEYS.forEach(c=>{ h+=catCard(o,prev,c); });
   h+='<div class="card" style="grid-column:1/-1"><h3>Riwayat observasi</h3><div class="scroll"><table><tr><th>Tanggal</th>'+CAT_KEYS.map(c=>'<th>'+esc(c.toUpperCase())+'</th>').join('')+'<th>Semua</th><th>Domain sementara</th></tr>'
@@ -170,5 +170,7 @@ function render(){
   else if(S.tab===2){m.innerHTML=tab2();bind2();}
   else{m.innerHTML=tab3();bind3();}
 }
+var NOTE_HTML='<div class="card skor-note" style="margin-bottom:12px"><h3>Cara membaca skor</h3><div class="sub">Skala ICF 0-4 menunjukkan BESAR MASALAH: 0 = tidak ada masalah, 1 = masalah ringan, 2 = masalah sedang, 3 = masalah berat, 4 = masalah total/lengkap.<br>Angka lebih tinggi = masalah lebih berat (bukan lebih baik).<br>SFT = Struktur &amp; Fungsi Tubuh, KP = Kegiatan &amp; Partisipasi, FP = Faktor Personal, FL = Faktor Lingkungan. Angkanya rata-rata skor sub-domain dari observasi terakhir tiap anak. Semua = rata-rata seluruh sub-domain.<br>Status penilaian: sementara atau final.</div></div>';
+(function(){var r0=render;render=function(){r0();var m=$('#main');if(m&&!m.querySelector('.skor-note')) m.insertAdjacentHTML('afterbegin',NOTE_HTML);};})();
 document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{S.tab=+t.dataset.t;render();}));
 if(typeof module==='undefined') load();
