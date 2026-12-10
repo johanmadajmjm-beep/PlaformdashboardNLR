@@ -5,7 +5,7 @@ const FORMS = [
   {k:'PPDP KUBIK',s:'P_PPDP_Profil',g:'KUBIK'}, {k:'SEL Check My Tree',s:'P_SEL_Sesi',g:'KUBIK'},
   {k:'Logbook MYP',s:'P_MYP_Profil',g:'MYP'}, {k:'Sistem Rujukan',s:'P_SR_Kasus',g:'Semua'}
 ];
-const S = {d:null, tab:1, scn:''};
+const S = {d:null, tab:1, scn:'', q:'', s4:''};
 
 const $ = s => document.querySelector(s);
 const esc = v => String(v==null?'':v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -47,7 +47,8 @@ function build(R){
 async function load(){
   if(!API_URL || API_URL.startsWith('PASTE')){ $('#main').innerHTML='<div class="state err">API_URL belum diisi (js/worker-data-awal-config.js).</div>'; $('#sync').textContent='Belum terhubung'; return; }
   try{
-    S.d = build(await api(RK_SHEETS));
+    const RR = await api(RK_SHEETS.concat(['P_DA_Profil']));
+    S.d = build(RR); S.d.list = buildList(RR, S.d.kids);
     $('#sync').textContent = Object.keys(S.d.kids).length+' anak tercatat di semua form';
     render();
   }catch(e){ $('#main').innerHTML='<div class="state err">'+esc(e.message)+'</div>'; $('#sync').textContent='Gagal'; }
@@ -58,6 +59,26 @@ const kpi=(n,l)=>'<div class="card kpi"><b>'+n+'</b><span>'+esc(l)+'</span></div
 
 function inScn(kode){ return !S.scn || S.d.kids[kode].scn===S.scn; }
 function allScn(){ return uniq(Object.keys(S.d.kids).map(c=>S.d.kids[c].scn)); }
+
+/* Daftar anak: satu baris per Kode_Anak. Data diambil dari form pertama yang punya isinya,
+   urutan: Profil Data Awal, Logbook MYP, SEL, PPDP. Anak yang hanya ada di Sistem Rujukan: kolom lain kosong. */
+function buildList(R, kids){
+  const src = [['P_DA_Profil','Nama_Anak','Jenis_Kelamin','Usia','Ragam_Disabilitas'],['P_MYP_Profil','Nama_Anak','Jenis_Kelamin','Usia','Tipe_Disabilitas'],['P_SEL_Sesi','Nama_Anak','Jenis_Kelamin','Usia','Jenis_Disabilitas'],['P_PPDP_Profil','Nama_Anak','Jenis_Kelamin','','']];
+  const m = {};
+  src.forEach(s=>rows(R,s[0]).forEach(r=>{
+    const c = r.Kode_Anak; if(!c) return;
+    const o = m[c] || (m[c]={nama:'',jk:'',umur:'',ragam:''});
+    if(!o.nama && r[s[1]]) o.nama = r[s[1]];
+    if(!o.jk && r[s[2]]) o.jk = r[s[2]];
+    if(o.umur==='' && s[3] && r[s[3]]!=='' && r[s[3]]!=null) o.umur = r[s[3]];
+    if(!o.ragam && s[4] && r[s[4]]) o.ragam = r[s[4]];
+  }));
+  return Object.keys(kids).map(c=>{
+    const k = kids[c], o = m[c] || {nama:'',jk:'',umur:'',ragam:''};
+    const jk = o.jk==='laki_laki' ? 'Laki-laki' : (o.jk==='perempuan' ? 'Perempuan' : pt(o.jk));
+    return {kode:c, nama:o.nama, jk:jk, umur:o.umur, ragam:pt(o.ragam), prog:[...k.g].filter(g=>g!=='Semua').sort().join(', '), scn:k.scn, cbr:pt(k.cbr)};
+  }).sort((a,b)=>(a.scn||'~').localeCompare(b.scn||'~')||a.nama.localeCompare(b.nama));
+}
 
 /* Tab 1: jumlah anak yang sudah mengisi tiap form */
 function tab1(){
@@ -117,13 +138,35 @@ function tab3(){
   return h;
 }
 
+/* Tab 4: daftar anak */
+function listRows(){
+  const q = norm(S.q);
+  return S.d.list.filter(a=>(!S.s4||a.scn===S.s4)&&(!q||norm(a.nama+a.kode+a.cbr).indexOf(q)>=0));
+}
+function listTable(){
+  const L = listRows();
+  return '<div class="sub" style="margin-bottom:8px">'+L.length+' anak</div><div class="card"><div class="scroll"><table><thead><tr><th>Nama Anak</th><th>JK</th><th>Umur</th><th>Ragam Disabilitas</th><th>Program</th><th>SCN</th><th>Nama CBR</th></tr></thead><tbody>'
+    + (L.length ? L.map(a=>'<tr><td>'+esc(a.nama||'-')+'<div class="meta">'+esc(a.kode)+'</div></td><td>'+esc(a.jk||'-')+'</td><td>'+(a.umur===''?'-':esc(a.umur)+' th')+'</td><td>'+esc(a.ragam||'-')+'</td><td>'+esc(a.prog||'-')+'</td><td>'+esc(a.scn||'-')+'</td><td>'+esc(a.cbr||'-')+'</td></tr>').join('') : '<tr><td colspan="7">Tidak ada data.</td></tr>')
+    + '</tbody></table></div></div>'
+    + '<div class="sub" style="margin-top:8px">Tanda - berarti belum ada datanya di form yang sudah diisi. Umur dan ragam disabilitas diambil dari Profil Data Awal, lalu Logbook MYP, lalu SEL. Anak yang baru mengisi PPDP KUBIK belum punya umur, ragam disabilitas, dan SCN di form itu.</div>';
+}
+function tab4(){
+  return '<div class="row"><input id="lq" type="search" placeholder="Cari nama, kode, atau CBR" value="'+esc(S.q)+'"><select id="ls"><option value="">Semua SCN</option>'+allScn().map(s=>'<option value="'+esc(s)+'"'+(S.s4===s?' selected':'')+'>'+esc(s)+'</option>').join('')+'</select></div><div id="lt">'+listTable()+'</div>';
+}
+function bind4(){
+  const q=$('#lq'), s=$('#ls');
+  if(q) q.addEventListener('input',()=>{S.q=q.value;$('#lt').innerHTML=listTable();});
+  if(s) s.addEventListener('change',()=>{S.s4=s.value;$('#lt').innerHTML=listTable();});
+}
+
 function render(){
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',+t.dataset.t===S.tab));
   const m=$('#main');
   if(!S.d) return;
   if(S.tab===1){m.innerHTML=tab1();bind1();}
   else if(S.tab===2){m.innerHTML=tab2();}
-  else{m.innerHTML=tab3();}
+  else if(S.tab===3){m.innerHTML=tab3();}
+  else{m.innerHTML=tab4();bind4();}
 }
 document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{S.tab=+t.dataset.t;render();}));
 if(typeof module==='undefined') load();
