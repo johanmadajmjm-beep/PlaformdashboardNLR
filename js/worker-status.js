@@ -16,7 +16,14 @@ const PG_ORDER = ['BEN','KUBIK','MYP'];
 function pgOk(a,v){ if(!v) return true; if(v==='BEN'||v==='KUBIK'||v==='MYP') return !!a.prog[v]; if(v==='BEN-KUBIK') return a.pl==='BEN-KUBIK'; if(v==='hanya-BEN') return a.pl==='BEN'; if(v==='hanya-KUBIK') return a.pl==='KUBIK'; return true; }
 function pgOpts(sel){ const o=[['BEN','BEN (termasuk BEN-KUBIK)'],['KUBIK','KUBIK (termasuk BEN-KUBIK)'],['MYP','MYP'],['BEN-KUBIK','BEN-KUBIK saja'],['hanya-BEN','Hanya BEN'],['hanya-KUBIK','Hanya KUBIK']]; return '<option value="">Semua program</option>'+o.map(x=>'<option value="'+x[0]+'"'+(x[0]===sel?' selected':'')+'>'+x[1]+'</option>').join(''); }
 function progBadge(a){ return '<span class="badge ok">'+esc(a.pl)+'</span>'+(a.prog.BEN?' '+stBadge(a.st):'')+(a.flag?' <span class="badge warn">cek kode</span>':''); }
-function linksHtml(a){ const l=[]; const k=(h,n)=>'<a href="'+h+'" style="color:var(--accent)">'+n+'</a>'; if(a.prog.BEN) l.push(k('worker-data-awal.html','Data Awal')); if(a.prog.KUBIK){ l.push(k('worker-ppdp.html','PPDP KUBIK')); l.push(k('worker-sel.html','SEL Check My Tree')); } if(a.prog.MYP) l.push(k('worker-myp.html','Logbook MYP')); return '<div class="sub" style="margin-top:10px">Detail lengkap: '+l.join(' · ')+'.</div>'; }
+function linksHtml(a){
+  const q='?kode='+encodeURIComponent(a.kode); const l=[];
+  const k=(h,n)=>'<a href="'+h+q+'" style="padding:6px 12px;border:1px solid var(--line);border-radius:99px;text-decoration:none;font-weight:600;font-size:13px;color:var(--accent)">'+n+'</a>';
+  if(a.prog.BEN){ l.push(k('worker-data-awal.html','Data Awal')); l.push(k('worker-obs.html','Observasi')); l.push(k('worker-rtl.html','RTL')); l.push(k('worker-per.html','Perencanaan')); l.push(k('worker-diary.html','Buku Harian')); l.push(k('worker-eval-menengah.html','Evaluasi Menengah')); l.push(k('worker-eval-akhir.html','Evaluasi Akhir')); }
+  if(a.prog.KUBIK){ l.push(k('worker-ppdp.html','PPDP KUBIK')); l.push(k('worker-sel.html','SEL Check My Tree')); }
+  if(a.prog.MYP){ l.push(k('worker-myp.html','Logbook MYP')); }
+  return '<div class="card" style="margin-top:12px"><h3>Detail lengkap</h3><div class="sub">Klik untuk membuka detail '+esc(nm(a))+' di halaman terkait.</div><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">'+l.join('')+'</div></div>';
+}
 function pgKpis(L){ const c=p=>L.filter(a=>a.prog[p]).length; const bk=L.filter(a=>a.pl==='BEN-KUBIK').length; return '<div class="card kpi"><b>'+c('BEN')+'</b><span>program BEN</span></div><div class="card kpi"><b>'+c('KUBIK')+'</b><span>program KUBIK</span></div><div class="card kpi"><b>'+c('MYP')+'</b><span>program MYP</span></div><div class="card kpi"><b>'+bk+'</b><span>BEN-KUBIK</span></div>'; }
 function pgBars(L){ const bar=(l,n)=>'<div class="bar"><span>'+l+'</span><span><i style="width:'+(L.length?n/L.length*100:0)+'%"></i></span><span>'+n+'</span></div>'; const c=p=>L.filter(a=>a.pl===p).length; return bar('Hanya BEN',c('BEN'))+bar('BEN-KUBIK',c('BEN-KUBIK'))+bar('Hanya KUBIK',c('KUBIK'))+bar('MYP',c('MYP')); }
 
