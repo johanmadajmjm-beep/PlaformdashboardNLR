@@ -10,7 +10,7 @@
     {t:'Perencanaan', h:'pages/worker-per.html'},
     {t:'Buku Harian', h:'pages/worker-diary.html'},
     {t:'Evaluasi Menengah', h:'pages/worker-eval-menengah.html'},
-    {t:'Evaluasi Akhir', h:null}
+    {t:'Evaluasi Akhir', h:'pages/worker-eval-akhir.html'}
   ];
   function isActive(h){
     if(!h) return false;
