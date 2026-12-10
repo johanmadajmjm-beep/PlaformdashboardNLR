@@ -66,12 +66,12 @@ function tab1(){
   let h = '<div class="row"><select id="fs"><option value="">Semua SCN</option>'+allScn().map(s=>'<option value="'+esc(s)+'"'+(s===S.scn?' selected':'')+'>'+esc(s)+'</option>').join('')+'</select></div>'
     +'<div class="kpis">'+kpi(kids.length,'anak tercatat')+kpi(grpTot('BEN'),'anak BEN')+kpi(grpTot('KUBIK'),'anak KUBIK')+kpi(grpTot('MYP'),'anak MYP')+'</div>';
   if(!kids.length) return h+'<div class="state">Tidak ada data.</div>';
-  const card = (title,g,list,tot) => '<div class="card" style="margin-bottom:12px"><h3>'+title+'</h3><div class="sub" style="margin-bottom:8px">Dari '+tot+' anak</div>'
-    +list.map(f=>{ const n=[...f.set].filter(inScn).length; return bar(f.k,n,tot,' <span class="meta">('+(tot?Math.round(n/tot*100):0)+'%)</span>'); }).join('')+'</div>';
-  h += card('Program BEN','BEN',S.d.forms.filter(f=>f.g==='BEN'),grpTot('BEN'));
-  h += card('Program KUBIK','KUBIK',S.d.forms.filter(f=>f.g==='KUBIK'),grpTot('KUBIK'));
-  h += card('Program MYP','MYP',S.d.forms.filter(f=>f.g==='MYP'),grpTot('MYP'));
-  h += card('Untuk semua program','Semua',S.d.forms.filter(f=>f.g==='Semua'),kids.length);
+  const card = (title,list) => { const ns=list.map(f=>[...f.set].filter(inScn).length), mx=Math.max.apply(null,ns.concat([1]));
+    return '<div class="card" style="margin-bottom:12px"><h3>'+title+'</h3>'+list.map((f,i)=>bar(f.k,ns[i],mx)).join('')+'</div>'; };
+  h += card('Program BEN',S.d.forms.filter(f=>f.g==='BEN'));
+  h += card('Program KUBIK',S.d.forms.filter(f=>f.g==='KUBIK'));
+  h += card('Program MYP',S.d.forms.filter(f=>f.g==='MYP'));
+  h += card('Untuk semua program',S.d.forms.filter(f=>f.g==='Semua'));
   return h;
 }
 function bind1(){ const e=$('#fs'); if(e) e.addEventListener('change',()=>{S.scn=e.value;render();}); }
