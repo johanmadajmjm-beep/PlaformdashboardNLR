@@ -223,5 +223,7 @@ function render(){
   else if(S.tab===2){m.innerHTML=tab2();const b=$('#back');if(b)b.addEventListener('click',()=>{S.tab=1;render();});}
   else{m.innerHTML=tab3();bind3();}
 }
+var NOTE_HTML='<div class="card skor-note" style="margin-bottom:12px"><h3>Cara membaca skor</h3><div class="sub">Skor Cantrill memakai anak tangga 1-10: 1 = paling buruk, 10 = paling sempurna. Angka lebih tinggi = lebih baik.<br>Dinilai terpisah: skor anak (A) dari anak, skor pengasuh (P) dari pengasuh.</div></div>';
+(function(){var r0=render;render=function(){r0();var m=$('#main');if(m&&!m.querySelector('.skor-note')) m.insertAdjacentHTML('afterbegin',NOTE_HTML);};})();
 document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{S.tab=+t.dataset.t;render();}));
 load();
