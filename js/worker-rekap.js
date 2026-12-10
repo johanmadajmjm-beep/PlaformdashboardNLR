@@ -1,0 +1,128 @@
+const RK_SHEETS = ['P_DA_Registrasi','P_OBS_Kunjungan','P_PER_Tujuan','P_BH_Progress','P_EM_Capaian','P_EA_Capaian','P_PPDP_Profil','P_SEL_Sesi','P_MYP_Profil','P_SR_Kasus'];
+const FORMS = [
+  {k:'Data Awal',s:'P_DA_Registrasi',g:'BEN'}, {k:'Observasi',s:'P_OBS_Kunjungan',g:'BEN'}, {k:'Perencanaan',s:'P_PER_Tujuan',g:'BEN'},
+  {k:'Buku Harian',s:'P_BH_Progress',g:'BEN'}, {k:'Evaluasi Menengah',s:'P_EM_Capaian',g:'BEN'}, {k:'Evaluasi Akhir',s:'P_EA_Capaian',g:'BEN'},
+  {k:'PPDP KUBIK',s:'P_PPDP_Profil',g:'KUBIK'}, {k:'SEL Check My Tree',s:'P_SEL_Sesi',g:'KUBIK'},
+  {k:'Logbook MYP',s:'P_MYP_Profil',g:'MYP'}, {k:'Sistem Rujukan',s:'P_SR_Kasus',g:'Semua'}
+];
+const S = {d:null, tab:1, scn:''};
+
+const $ = s => document.querySelector(s);
+const esc = v => String(v==null?'':v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm = s => String(s||'').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]/g,'');
+const pt = v => { const t=String(v==null?'':v).replace(/__/g,' - ').replace(/_/g,' ').trim(); return t.charAt(0).toUpperCase()+t.slice(1); };
+const uniq = a => [...new Set(a.filter(Boolean))].sort();
+const rows = (R,k) => (R[k]&&R[k].ok)?(R[k].data||[]):[];
+
+async function api(sheets){
+  const u = API_URL+'?sheets='+encodeURIComponent(sheets.join(','))+(TOKEN?'&token='+encodeURIComponent(TOKEN):'');
+  const r = await fetch(u);
+  const j = await r.json();
+  if(!j.ok) throw new Error(j.error||'Gagal memuat data');
+  return j.results||{};
+}
+
+/* Satu anak dihitung satu kali per form (berdasarkan Kode_Anak). SCN diambil dari form itu sendiri;
+   form tanpa kolom SCN (PPDP, SEL) memakai SCN anak yang sama di Sistem Rujukan. */
+function build(R){
+  const srScn = {};
+  rows(R,'P_SR_Kasus').forEach(r=>{ if(r.Kode_Anak && r.SCN) srScn[r.Kode_Anak]=r.SCN; });
+  const kids = {};
+  const forms = FORMS.map(f=>{
+    const set = new Set();
+    rows(R,f.s).forEach(r=>{
+      const kode = r.Kode_Anak; if(!kode) return;
+      set.add(kode);
+      const k = kids[kode] || (kids[kode]={kode:kode, scn:'', cbr:'', cbrKey:'', g:new Set()});
+      if(!k.scn && r.SCN) k.scn = r.SCN;
+      if(!k.cbr && r.CBR_Worker){ k.cbr = r.CBR_Worker; k.cbrKey = norm(r.CBR_Worker); }
+      k.g.add(f.g);
+    });
+    return {k:f.k, g:f.g, set:set};
+  });
+  Object.keys(kids).forEach(c=>{ if(!kids[c].scn) kids[c].scn = srScn[c] || ''; });
+  return {forms:forms, kids:kids};
+}
+
+async function load(){
+  if(!API_URL || API_URL.startsWith('PASTE')){ $('#main').innerHTML='<div class="state err">API_URL belum diisi (js/worker-data-awal-config.js).</div>'; $('#sync').textContent='Belum terhubung'; return; }
+  try{
+    S.d = build(await api(RK_SHEETS));
+    $('#sync').textContent = Object.keys(S.d.kids).length+' anak tercatat di semua form';
+    render();
+  }catch(e){ $('#main').innerHTML='<div class="state err">'+esc(e.message)+'</div>'; $('#sync').textContent='Gagal'; }
+}
+
+const bar=(lbl,n,tot,extra)=>'<div class="bar"><span>'+esc(lbl)+(extra||'')+'</span><span><i style="width:'+(tot?Math.min(100,n/tot*100):0)+'%"></i></span><span>'+n+'</span></div>';
+const kpi=(n,l)=>'<div class="card kpi"><b>'+n+'</b><span>'+esc(l)+'</span></div>';
+
+function inScn(kode){ return !S.scn || S.d.kids[kode].scn===S.scn; }
+function allScn(){ return uniq(Object.keys(S.d.kids).map(c=>S.d.kids[c].scn)); }
+
+/* Tab 1: jumlah anak yang sudah mengisi tiap form */
+function tab1(){
+  const kids = Object.keys(S.d.kids).filter(inScn);
+  const grpTot = g => kids.filter(c=>S.d.kids[c].g.has(g)).length;
+  let h = '<div class="row"><select id="fs"><option value="">Semua SCN</option>'+allScn().map(s=>'<option value="'+esc(s)+'"'+(s===S.scn?' selected':'')+'>'+esc(s)+'</option>').join('')+'</select></div>'
+    +'<div class="kpis">'+kpi(kids.length,'anak tercatat')+kpi(grpTot('BEN'),'anak BEN')+kpi(grpTot('KUBIK'),'anak KUBIK')+kpi(grpTot('MYP'),'anak MYP')+'</div>';
+  if(!kids.length) return h+'<div class="state">Tidak ada data.</div>';
+  const card = (title,g,list,tot) => '<div class="card" style="margin-bottom:12px"><h3>'+title+'</h3><div class="sub" style="margin-bottom:8px">Dari '+tot+' anak</div>'
+    +list.map(f=>{ const n=[...f.set].filter(inScn).length; return bar(f.k,n,tot,' <span class="meta">('+(tot?Math.round(n/tot*100):0)+'%)</span>'); }).join('')+'</div>';
+  h += card('Program BEN','BEN',S.d.forms.filter(f=>f.g==='BEN'),grpTot('BEN'));
+  h += card('Program KUBIK','KUBIK',S.d.forms.filter(f=>f.g==='KUBIK'),grpTot('KUBIK'));
+  h += card('Program MYP','MYP',S.d.forms.filter(f=>f.g==='MYP'),grpTot('MYP'));
+  h += card('Untuk semua program','Semua',S.d.forms.filter(f=>f.g==='Semua'),kids.length);
+  return h;
+}
+function bind1(){ const e=$('#fs'); if(e) e.addEventListener('change',()=>{S.scn=e.value;render();}); }
+
+/* Tab 2: per SCN, jumlah anak per form */
+function tab2(){
+  const scns = allScn(), kids = S.d.kids;
+  const cell = (scn,f) => [...f.set].filter(c=>kids[c].scn===scn).length;
+  const total = scn => Object.keys(kids).filter(c=>kids[c].scn===scn).length;
+  let h = '<div class="sub" style="margin-bottom:8px">Jumlah anak yang sudah mengisi, per SCN dan per form.</div><div class="card"><div class="scroll"><table><thead><tr><th>SCN</th><th>Anak</th><th>Form terisi</th>'
+    +S.d.forms.map(f=>'<th title="'+esc(f.g)+'">'+esc(f.k)+'</th>').join('')+'</tr></thead><tbody>';
+  scns.forEach(s=>{
+    const c = S.d.forms.map(f=>cell(s,f));
+    h += '<tr><td><b>'+esc(s)+'</b></td><td>'+total(s)+'</td><td>'+c.filter(n=>n>0).length+' dari '+c.length+'</td>'+c.map(n=>'<td'+(n?'':' style="opacity:.4"')+'>'+n+'</td>').join('')+'</tr>';
+  });
+  const tt = S.d.forms.map(f=>f.set.size);
+  h += '<tr><td><b>Total</b></td><td><b>'+Object.keys(kids).length+'</b></td><td></td>'+tt.map(n=>'<td><b>'+n+'</b></td>').join('')+'</tr></tbody></table></div></div>';
+  const noScn = Object.keys(kids).filter(c=>!kids[c].scn).length;
+  if(noScn) h += '<div class="sub" style="margin-top:8px">'+noScn+' anak belum diketahui SCN-nya, jadi tidak masuk tabel per SCN.</div>';
+  return h;
+}
+
+/* Tab 3: jumlah CBR Worker per SCN */
+function tab3(){
+  const kids = S.d.kids, by = {};
+  Object.keys(kids).forEach(c=>{
+    const k = kids[c]; if(!k.scn || !k.cbrKey) return;
+    const s = by[k.scn] || (by[k.scn]={});
+    const w = s[k.cbrKey] || (s[k.cbrKey]={nama:k.cbr, n:0, g:new Set()});
+    w.n++; k.g.forEach(g=>w.g.add(g));
+  });
+  const scns = Object.keys(by).sort();
+  const totalCbr = scns.reduce((a,s)=>a+Object.keys(by[s]).length,0);
+  let h = '<div class="kpis">'+kpi(totalCbr,'CBR Worker')+kpi(scns.length,'SCN')+'</div>'
+    +'<div class="sub" style="margin-bottom:8px">CBR Worker dihitung dari yang tercatat pada form yang sudah diisi.</div>'
+    +'<div class="card" style="margin-bottom:12px"><h3>Jumlah CBR Worker per SCN</h3>'+scns.map(s=>bar(s,Object.keys(by[s]).length,Math.max.apply(null,scns.map(x=>Object.keys(by[x]).length)))).join('')+'</div>';
+  scns.forEach(s=>{
+    const ws = Object.keys(by[s]).map(k=>by[s][k]).sort((a,b)=>b.n-a.n || pt(a.nama).localeCompare(pt(b.nama)));
+    h += '<div class="card" style="margin-bottom:12px"><h3>'+esc(s)+' · '+ws.length+' CBR Worker</h3><div class="scroll"><table><thead><tr><th>CBR Worker</th><th>Jumlah anak</th><th>Program</th></tr></thead><tbody>'
+      +ws.map(w=>'<tr><td>'+esc(pt(w.nama))+'</td><td>'+w.n+'</td><td>'+[...w.g].filter(g=>g!=='Semua').sort().join(', ')+'</td></tr>').join('')+'</tbody></table></div></div>';
+  });
+  return h;
+}
+
+function render(){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',+t.dataset.t===S.tab));
+  const m=$('#main');
+  if(!S.d) return;
+  if(S.tab===1){m.innerHTML=tab1();bind1();}
+  else if(S.tab===2){m.innerHTML=tab2();}
+  else{m.innerHTML=tab3();}
+}
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{S.tab=+t.dataset.t;render();}));
+if(typeof module==='undefined') load();
