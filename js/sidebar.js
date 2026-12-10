@@ -8,7 +8,7 @@
     {t:'Observasi', h:'pages/worker-obs.html'},
     {t:'RTL', h:'pages/worker-rtl.html'},
     {t:'Perencanaan', h:'pages/worker-per.html'},
-    {t:'Buku Harian', h:null},
+    {t:'Buku Harian', h:'pages/worker-diary.html'},
     {t:'Evaluasi Menengah', h:null},
     {t:'Evaluasi Akhir', h:null}
   ];
