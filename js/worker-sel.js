@@ -124,5 +124,7 @@ function render(){
   else if(S.tab===2){m.innerHTML=tab2();bind2();}
   else{m.innerHTML=tab3();bind3();}
 }
+var NOTE_HTML='<div class="card skor-note" style="margin-bottom:12px"><h3>Cara membaca skor</h3><div class="sub">Setiap pernyataan dijawab skala 1-5: 1 = sangat tidak setuju, 2 = tidak setuju, 3 = tidak punya pendapat, 4 = setuju, 5 = sangat setuju.<br>Skor = jumlah jawaban per aspek (Akarku, Batangku, Hutanku, Buah-Buahku, Pohon Kehidupanku). Rata-rata = skor dibagi jumlah item terisi (23 item pada tahap awal, 26 pada tahap tengah dan akhir).<br>Kategori dari rata-rata: 3,6 atau lebih = Tinggi, 2,6 sampai di bawah 3,6 = Sedang, di bawah 2,6 = Rendah.</div></div>';
+(function(){var r0=render;render=function(){r0();var m=$('#main');if(m&&!m.querySelector('.skor-note')) m.insertAdjacentHTML('afterbegin',NOTE_HTML);};})();
 document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{S.tab=+t.dataset.t;render();}));
 if(typeof module==='undefined') load();
