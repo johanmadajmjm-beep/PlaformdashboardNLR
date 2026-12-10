@@ -3,7 +3,7 @@ const JENIS = ['Dukungan/Layanan','Turun Tangga','ICF'];
 const JENIS_INFO = {
   'Dukungan/Layanan':'Level dukungan dan layanan yang diterima anak (Data Awal)',
   'Turun Tangga':'Narasi alasan turun tangga anak dan pengasuh, serta skor Cantrill (Data Awal)',
-  'ICF':'Skor ICF dari observasi terakhir (skala 2 ke atas)'
+  'ICF':'Skor ICF dari observasi terakhir (skala 2 ke atas: 2 = masalah sedang, 3 = masalah berat, 4 = masalah total/lengkap; angka makin tinggi = masalah makin berat)'
 };
 const TKT_ORD = {'Prioritas':0,'Masalah':1,'Perlu dibaca':2};
 const S = {anak:[], sel:null, tab:1, f:{q:'',scn:'',cbr:'',kritis:false}, sf:{scn:'',cbr:''}};
