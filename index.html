@@ -4,31 +4,18 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dashboard BEN</title>
-<link rel="stylesheet" href="css/index.css">
+<link rel="stylesheet" href="css/worker-data-awal.css">
 </head>
 <body>
 <div class="wrap">
-  <div class="eyebrow">Program BEN · Manggarai</div>
+<header>
   <h1>Dashboard BEN</h1>
-  <p class="lead">Lihat perkembangan setiap anak dampingan dalam satu tempat. Pilih halaman di bawah.</p>
-  <div class="grid">
-    <a class="menu" href="pages/worker-status.html"><b>Status Anak</b><span>Anak baru dan anak lama, lengkap dengan profil dan pendamping (CBR Worker). Bisa disaring per program: BEN, KUBIK, MYP.</span><span class="tag">Aktif</span></a>
-    <a class="menu" href="pages/worker-data-awal.html"><b>Data Awal Anak</b><span>Kondisi awal setiap anak: gambaran kehidupan, cerita, dan ringkasan untuk MEL dan CBR Worker.</span><span class="tag">Aktif</span></a>
-    <a class="menu" href="pages/worker-obs.html"><b>Observasi ICF</b><span>Perkembangan anak di 4 bidang kehidupan dari waktu ke waktu, beserta ringkasannya.</span><span class="tag">Aktif</span></a>
-    <a class="menu" href="pages/worker-rtl.html"><b>RTL</b><span>Permasalahan anak, rencana tindak lanjut, dan laporan yang bisa diunduh sebagai PDF.</span><span class="tag">Aktif</span></a>
-    <a class="menu" href="pages/worker-per.html"><b>Perencanaan IRP</b><span>Prioritas, tujuan, rencana aksi, dan pihak yang terlibat untuk setiap anak.</span><span class="tag">Aktif</span></a>
-    <a class="menu" href="pages/worker-diary.html"><b>Buku Harian</b><span>Catatan harian kegiatan dan perkembangan anak.</span><span class="tag">Aktif</span></a>
-    <a class="menu" href="pages/worker-eval-menengah.html"><b>Evaluasi Menengah</b><span>Penilaian di tengah program: sejauh mana tujuan anak sudah tercapai.</span><span class="tag">Aktif</span></a>
-    <a class="menu" href="pages/worker-eval-akhir.html"><b>Evaluasi Akhir</b><span>Penilaian di akhir program: hasil yang dicapai setiap anak.</span><span class="tag">Aktif</span></a>
-    <a class="menu" href="pages/worker-ppdp.html"><b>PPDP KUBIK</b><span>Profil, impian, tujuan, dan langkah anak program KUBIK.</span><span class="tag">Aktif</span></a>
-    <a class="menu" href="pages/worker-sel.html"><b>SEL Check My Tree</b><span>Penilaian keterampilan sosial dan emosi anak KUBIK dalam bentuk pohon.</span><span class="tag">Aktif</span></a>
-    <a class="menu" href="pages/worker-myp.html"><b>Logbook MYP</b><span>Catatan, rencana, dan evaluasi anak program MYP.</span><span class="tag">Aktif</span></a>
-    <a class="menu" href="pages/worker-rekap.html"><b>Rekap Pengisian</b><span>Berapa anak yang sudah mengisi tiap form, dirinci per SCN, beserta jumlah CBR Worker di tiap SCN.</span><span class="tag">Aktif</span></a>
-    <a class="menu" href="pages/worker-mel.html"><b>MEL</b><span>Monitoring kunjungan CBR per bulan dan capaian indikator ITT 2026.</span><span class="tag">Aktif</span></a>
-  </div>
-  <footer>NLR Indonesia</footer>
+  <div class="sub" id="sync">Memuat data...</div>
+</header>
+<main id="main"><div class="state">Memuat...</div></main>
 </div>
 <script src="js/worker-data-awal-config.js"></script>
+<script src="js/beranda.js"></script>
 <script src="js/sidebar.js"></script>
 </body>
 </html>
