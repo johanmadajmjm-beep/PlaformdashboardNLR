@@ -1,6 +1,6 @@
 const BR_FORMS = [['P_DA_Registrasi','BEN'],['P_OBS_Kunjungan','BEN'],['P_PER_Tujuan','BEN'],['P_BH_Progress','BEN'],['P_EM_Capaian','BEN'],['P_EA_Capaian','BEN'],['P_PPDP_Profil','KUBIK'],['P_SEL_Sesi','KUBIK'],['P_MYP_Profil','MYP'],['P_SR_Kasus','Semua']];
 const BR_PROFIL = [['P_DA_Profil','Jenis_Kelamin','Usia','Ragam_Disabilitas','Status_Anak'],['P_MYP_Profil','Jenis_Kelamin','Usia','Tipe_Disabilitas',''],['P_SEL_Sesi','Jenis_Kelamin','Usia','Jenis_Disabilitas','Status_Anak'],['P_PPDP_Profil','Jenis_Kelamin','','','']];
-const BR_SHEETS = BR_FORMS.map(f=>f[0]).concat(['P_DA_Profil','P_MYP_Profil','P_SEL_Sesi','P_DA_Disabilitas']);
+const BR_SHEETS = BR_FORMS.map(f=>f[0]).concat(['P_DA_Profil','P_MYP_Profil','P_SEL_Sesi','P_DA_Disabilitas','P_DA_Layanan','LogbookMYP']);
 
 const $ = s => document.querySelector(s);
 const esc = v => String(v==null?'':v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -100,6 +100,28 @@ function render(R){
     +'<div class="sub" style="margin-top:6px">Dari Data Awal, '+dl.length+' anak.</div></div>'
     +'<div class="card"><h3>Epilepsi</h3>'+bars(dist(dl,r=>String(r.Epilepsi||'').toLowerCase()==='ya'?'Ya':(String(r.Epilepsi||'').toLowerCase()==='tidak'?'Tidak':'Belum diketahui')))
     +'<div class="sub" style="margin-top:6px">Dari Data Awal, '+dl.length+' anak.</div></div>'
+    +'</div>';
+
+  const lay = {}; rows(R,'P_DA_Layanan').forEach(r=>{ if(r.Kode_Anak) lay[r.Kode_Anak]=r; });
+  const ll = Object.keys(lay).map(c=>lay[c]);
+  const yt = v => { const x = String(v||'').toLowerCase(); return x==='ya' ? 'Ya' : (x==='tidak' ? 'Tidak' : 'Belum diketahui'); };
+  const obat = ll.map(r=>yt(r.Pengobatan_1_Tahun)).concat(rows(R,'LogbookMYP').filter(r=>r.kode_anak).map(r=>yt(r.pengobatan)));
+  const sr = {}; rows(R,'P_SR_Kasus').forEach(r=>{ if(r.Kode_Anak) (sr[r.Kode_Anak]=sr[r.Kode_Anak]||{})[r.Jenis_Layanan]=1; });
+  const srK = Object.keys(sr);
+  const TER = {terapi_wicara:'Terapi wicara', terapi_fisik:'Terapi fisik', rehabilitasi_medis:'Rehabilitasi medis'};
+  const terO = {}; Object.keys(TER).forEach(k=>{ const n = srK.filter(c=>sr[c][k]).length; if(n) terO[TER[k]] = n; });
+  const ayaS = ll.filter(r=>yt(r.Pengobatan_1_Tahun)==='Ya');
+  h += '<div class="cols" style="margin-top:12px">'
+    +'<div class="card"><h3>Pengobatan dalam 1 tahun terakhir</h3>'+bars(dist(obat,x=>x))
+    +'<div class="sub" style="margin-top:6px">Dari Data Awal (BEN) dan Logbook MYP, '+obat.length+' anak.</div></div>'
+    +'<div class="card"><h3>Jenis layanan pengobatan</h3>'+bars(dist(ayaS,r=>{ const v = String(r.Layanan_Pengobatan||'').toLowerCase(); return v==='medis' ? 'Medis' : (v.indexOf('altern')===0 ? 'Alternatif' : 'Belum diketahui'); }))
+    +'<div class="sub" style="margin-top:6px">Anak BEN yang menjalani pengobatan, '+ayaS.length+' anak.</div></div>'
+    +'</div>';
+  h += '<div class="cols" style="margin-top:12px">'
+    +'<div class="card"><h3>Pernah mendapat terapi</h3>'+bars(dist(ll,r=>yt(r.Pernah_Terapi)))
+    +'<div class="sub" style="margin-top:6px">Dari Data Awal (BEN), '+ll.length+' anak. Kolom jenis terapi dan pelaku terapi di Data Awal belum terisi untuk satu anak pun.</div></div>'
+    +'<div class="card"><h3>Layanan terapi lewat Sistem Rujukan</h3>'+bars(terO)
+    +'<div class="sub" style="margin-top:6px">Dari '+srK.length+' anak di Sistem Rujukan.</div></div>'
     +'</div>';
 
   h += '<div class="card" style="margin-top:12px"><h3>Per SCN</h3><div class="scroll"><table><thead><tr><th>SCN</th><th>CBR Worker</th><th>Anak</th><th>BEN</th><th>KUBIK</th><th>MYP</th></tr></thead><tbody>'
