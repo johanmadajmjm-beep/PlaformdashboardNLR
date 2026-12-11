@@ -37,7 +37,7 @@ function buildAnak(R){
     const f=t[0]||{};
     return {kode:k,nama:r.Nama_Anak||'',st:String(r.Status_Anak||f.Status_Anak||'').toLowerCase(),
       scn:r.SCN||f.SCN||'',cbr:r.CBR_Worker||f.CBR_Worker||'',tujuan:t,
-      skor:avg(t.map(x=>x.Skor)),rek:f.Rekomendasi_IRP||'',alasanRek:f.Alasan_Rekomendasi_IRP||'',tgl:f.Tanggal_Submit||''};
+      skor:avg(t.map(x=>x.Skor)),rek:f.Rekomendasi_IRP||'',kb:f.Perubahan_Kebutuhan||'',ri:f.Riwayat_Intervensi||'',rt:f.Rujukan_Terbuka||'',alasanRek:f.Alasan_Rekomendasi_IRP||'',tgl:f.Tanggal_Submit||''};
   });
 }
 
@@ -95,7 +95,7 @@ function tab2(){
      +field('Perbandingan kondisi',t.Perbandingan_Kondisi)+field('Alasan skor',t.Alasan_Skor)+field('Faktor perubahan',t.Faktor_Perubahan)+field('Langkah selanjutnya',t.Langkah_Selanjutnya)
      +'</table></div></div>';
   });
-  h+='<div class="card"><h3>Rekomendasi IRP</h3><div class="scroll"><table>'+field('Rekomendasi',rekLbl(a.rek))+field('Alasan',a.alasanRek)+'</table></div></div>';
+  h+='<div class="card" style="margin-bottom:12px"><h3>Kebutuhan dan intervensi</h3><div class="scroll"><table>'+field('Perubahan kebutuhan anak dan keluarga',a.kb)+field('Riwayat intervensi',a.ri)+field('Rujukan yang masih terbuka',a.rt)+'</table></div></div>';h+='<div class="card"><h3>Rekomendasi IRP</h3><div class="scroll"><table>'+field('Rekomendasi',rekLbl(a.rek))+field('Alasan',a.alasanRek)+'</table></div></div>';
   return h;
 }
 function bind2(){ const b=$('#back'); if(b) b.addEventListener('click',()=>{S.tab=1;render();}); }
