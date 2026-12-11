@@ -1,5 +1,5 @@
-const MEL_SHEETS = ['P_MEL_Kunjungan','P_DA_Registrasi','P_OBS_Kunjungan','P_BH_Aktivitas','P_MYP_Laporan','P_SEL_Sesi','P_PER_Tujuan','P_SR_Kasus','P_SR_Layanan','P_EM_Capaian','P_EA_Capaian'];
-const S = {kj:[], R:{}, tab:1, f:{scn:'', bln:''}, fromPivot:false};
+const MEL_SHEETS = ['P_MEL_Kunjungan','P_DA_Registrasi','P_OBS_Kunjungan','P_BH_Aktivitas','P_MYP_Laporan','P_SEL_Sesi','P_PER_Tujuan','P_SR_Kasus','P_SR_Layanan','P_EM_Capaian','P_EA_Capaian','P_OBS_SFT','P_DA_Disabilitas'];
+const S = {kj:[], R:{}, tab:1, f:{scn:'', bln:'', b2:''}, fromPivot:false};
 
 const $ = s => document.querySelector(s);
 const esc = v => String(v==null?'':v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -95,47 +95,117 @@ function bind1(){
 }
 
 /* ---------- Tab 2: Capaian ITT ---------- */
-function capaian(kode,scn){
-  const kj = byScn(S.kj,scn);
+function capaian(kode,scn,bln){
+  const kj = byScn(S.kj,scn).filter(x=>!bln||x.bln===bln);
   const rs = a => scn ? a.filter(r=>r.SCN===scn) : a;
   const perKode = uniq(rs(rows(S.R,'P_PER_Tujuan')).map(r=>r.Kode_Anak));
   const dikunjungi = uniq(kj.map(x=>x.kode));
   if(kode==='IOA.1') return perKode.filter(k=>dikunjungi.indexOf(k)>=0).length;
   if(kode==='IOB.2') return uc(kj,'cbr');
-  if(kode==='IOB.1') return rs(rows(S.R,'P_SR_Kasus')).filter(r=>r.Status_Rujukan==='sudah_terhubung').length;
+  if(kode==='IOB.1') return rs(rows(S.R,'P_SR_Kasus')).filter(r=>r.Status_Rujukan==='sudah_terhubung' && (!bln || tgl10(r.Tanggal_Rujukan).substring(0,7)===bln)).length;
   if(kode==='2.1.1') return dikunjungi.length;
   if(kode==='2.1.3') return kj.length;
   return 0;
 }
 function tab2(){
-  const scn=S.f.scn;
-  let h='<div class="row"><select id="fs">'+opts(uniq(S.kj.map(x=>x.scn)),scn,'Semua SCN')+'</select></div>'
-   +'<div class="sub" style="margin-bottom:8px">Target dari ITT Manggarai 2026. Kalau memilih SCN lain atau semua SCN, angka capaian tetap dihitung, tetapi target hanya berlaku untuk Manggarai.</div>'
-   +'<div class="card" style="margin-bottom:12px"><div class="scroll"><table><thead><tr><th>Kode</th><th>Indikator</th><th>Target</th><th>Capaian</th><th>%</th><th>Dasar</th></tr></thead><tbody>';
+  const scn=S.f.scn, bln=S.f.b2;
+  let h='<div class="row"><select id="fs">'+opts(uniq(S.kj.map(x=>x.scn)),scn,'Semua SCN')+'</select>'
+   +'<select id="fb">'+opts(uniq(S.kj.map(x=>x.bln)).reverse(),bln,'Semua bulan',blnLabel)+'</select></div>'
+   +'<div class="sub" style="margin-bottom:8px">ITT berlaku untuk semua SCN, jadi halaman ini hanya menampilkan capaian. Periode: '+(bln?esc(blnLabel(bln)):'semua bulan (kumulatif)')+'.</div>'
+   +'<div class="card" style="margin-bottom:12px"><div class="scroll"><table><thead><tr><th>Kode</th><th>Indikator</th><th>Capaian</th><th>Dasar</th></tr></thead><tbody>';
   MEL_ITT.forEach(i=>{
-    const c=capaian(i.kode,scn), p=i.target?Math.round(c/i.target*100):0;
-    h+='<tr><td>'+esc(i.kode)+'</td><td>'+esc(i.ind)+'<div class="sub">'+esc(i.cara)+'</div></td><td>'+i.target+'</td><td>'+c+'</td>'
-     +'<td><div class="bar"><span></span><span><i style="width:'+Math.min(100,p)+'%"></i></span><span>'+p+'%</span></div></td>'
+    h+='<tr><td>'+esc(i.kode)+'</td><td>'+esc(i.ind)+'<div class="sub">'+esc(i.cara)+'</div></td><td><b>'+capaian(i.kode,scn,bln)+'</b></td>'
      +'<td><span class="badge'+(i.basis==='langsung'?' ok':' warn')+'">'+(i.basis==='langsung'?'Langsung':'Perkiraan')+'</span></td></tr>';
   });
   h+='</tbody></table></div></div>'
    +'<div class="card"><h3>Catatan</h3><div class="sub" style="line-height:1.5">Capaian dihitung dari data Kobo yang sudah masuk, bukan dari laporan ITT manual. Indikator yang datanya tidak tercatat per anak di Kobo (pelatihan, forum orang tua, DPO, kampanye) tidak ditampilkan di sini.</div></div>';
   return h;
 }
-function bind2(){ $('#fs').addEventListener('change',e=>{S.f.scn=e.target.value;render();}); }
+function bind2(){
+  $('#fs').addEventListener('change',e=>{S.f.scn=e.target.value;render();});
+  $('#fb').addEventListener('change',e=>{S.f.b2=e.target.value;render();});
+}
 
 /* ---------- Tab 3: Evaluasi ---------- */
 function dist(L,k){ const o={}; L.forEach(r=>{ const v=r[k]; if(has(v)) o[v]=(o[v]||0)+1; }); return o; }
+
+/* Kesesuaian IRP dengan Data Awal dan Observasi ICF */
+function ruleOf(tujuan){
+  const t=String(tujuan||'').toLowerCase();
+  for(let i=0;i<MEL_RULES.length;i++){ if(MEL_RULES[i].kata.some(k=>t.indexOf(k)>=0)) return MEL_RULES[i].key; }
+  return '';
+}
+function daMatch(rule,da){
+  if(!rule.da||!da) return false;
+  if(rule.da.epilepsi) return String(da.Epilepsi||'').toLowerCase()==='ya';
+  const rg=String(da.Ragam_Disabilitas||'').toLowerCase();
+  return (rule.da.ragam||[]).some(k=>rg.indexOf(k)>=0);
+}
+function analisis(scn){
+  const rs=a=>scn?a.filter(r=>r.SCN===scn):a;
+  const goals={}; // kode -> {rule:true}
+  const unk={n:0};
+  rs(rows(S.R,'P_PER_Tujuan')).forEach(r=>{
+    if(!r.Kode_Anak) return;
+    const k=ruleOf(r.Tujuan); goals[r.Kode_Anak]=goals[r.Kode_Anak]||{};
+    if(k) goals[r.Kode_Anak][k]=1; else unk.n++;
+  });
+  const da={}; rs(rows(S.R,'P_DA_Disabilitas')).forEach(r=>{ if(r.Kode_Anak) da[r.Kode_Anak]=r; });
+  // observasi terakhir per anak
+  const last={}; rs(rows(S.R,'P_OBS_SFT')).forEach(r=>{ if(!r.Kode_Anak) return; const t=tgl10(r.Tanggal_Kunjungan); if(!last[r.Kode_Anak]||t>last[r.Kode_Anak]) last[r.Kode_Anak]=t; });
+  const obs={}; rs(rows(S.R,'P_OBS_SFT')).forEach(r=>{ if(!r.Kode_Anak||tgl10(r.Tanggal_Kunjungan)!==last[r.Kode_Anak]) return; const v=parseFloat(r.Skala); if(isNaN(v)) return; (obs[r.Kode_Anak]=obs[r.Kode_Anak]||{})[r.Domain]=v; });
+  const kids=uniq(Object.keys(goals));
+  const A=[], B=[];
+  MEL_RULES.forEach(rule=>{
+    const punyaTujuan=kids.filter(k=>goals[k][rule.key]);
+    if(rule.da){
+      const kondisi=Object.keys(da).filter(k=>daMatch(rule,da[k]));
+      const sejalan=kondisi.filter(k=>goals[k]&&goals[k][rule.key]);
+      A.push({rule:rule,kondisi:kondisi.length,sejalan:sejalan.length,tanpa:kondisi.length-sejalan.length,tujuanTanpaKondisi:punyaTujuan.filter(k=>!(da[k]&&daMatch(rule,da[k]))).length,tujuan:punyaTujuan.length});
+    }
+    if(rule.icf.length){
+      const berat=Object.keys(obs).filter(k=>rule.icf.some(d=>obs[k][d]>=MEL_ICF_MIN));
+      const sejalan=berat.filter(k=>goals[k]&&goals[k][rule.key]);
+      B.push({rule:rule,berat:berat.length,sejalan:sejalan.length,tanpa:berat.length-sejalan.length,tujuanTanpaTemuan:punyaTujuan.filter(k=>!(obs[k]&&rule.icf.some(d=>obs[k][d]>=MEL_ICF_MIN))).length,tujuan:punyaTujuan.length});
+    }
+  });
+  // domain ICF dengan temuan berat
+  const C=[];
+  Object.keys(MEL_DOM).forEach(d=>{
+    const berat=Object.keys(obs).filter(k=>obs[k][d]>=MEL_ICF_MIN);
+    if(!berat.length) return;
+    const rules=MEL_RULES.filter(r=>r.icf.indexOf(d)>=0);
+    const sejalan=berat.filter(k=>goals[k]&&rules.some(r=>goals[k][r.key]));
+    C.push({dom:d,berat:berat.length,sejalan:sejalan.length,ada:rules.length>0});
+  });
+  C.sort((x,y)=>y.berat-x.berat);
+  return {kids:kids.length,nObs:Object.keys(obs).length,nDa:Object.keys(da).length,A:A,B:B,C:C,unk:unk.n};
+}
 function tab3(){
   const scn=S.f.scn, rs=a=>scn?a.filter(r=>r.SCN===scn):a;
   const em=rs(rows(S.R,'P_EM_Capaian')), ea=rs(rows(S.R,'P_EA_Capaian'));
   const per=rs(rows(S.R,'P_PER_Tujuan'));
   const nPer=uniq(per.map(r=>r.Kode_Anak)).length, nEm=uniq(em.map(r=>r.Kode_Anak)).length, nEa=uniq(ea.map(r=>r.Kode_Anak)).length;
   const grp=(title,o)=>{ const t=Object.keys(o).reduce((s,k)=>s+o[k],0); return '<div class="card"><h3>'+title+'</h3>'+(t?Object.keys(o).sort((x,y)=>o[y]-o[x]).map(k=>bar(pt(k),o[k],t)).join(''):'<div class="sub">Belum ada data.</div>')+'</div>'; };
+  const an=analisis(scn);
+  const tb=(head,body)=>'<div class="scroll"><table><thead><tr>'+head.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+body+'</tbody></table></div>';
   let h='<div class="row"><select id="fs">'+opts(uniq(S.kj.map(x=>x.scn)),scn,'Semua SCN')+'</select></div>'
    +'<div class="kpis">'+kpi(nPer,'anak punya IRP')+kpi(nEm,'anak sudah evaluasi menengah')+kpi(nEa,'anak sudah evaluasi akhir')+'</div>'
-   +'<div class="cols">'+grp('Status tujuan, evaluasi menengah',dist(em,'Status_Tujuan'))+grp('Status tujuan, evaluasi akhir',dist(ea,'Status_Tujuan_Akhir'))+'</div>'
-   +'<div class="card"><h3>Catatan</h3><div class="sub" style="line-height:1.5">Angka di atas menghitung isian Evaluasi Menengah dan Evaluasi Akhir apa adanya. Batas "menunjukkan kemajuan" untuk indikator O2.1 belum ditetapkan, jadi belum dihitung sebagai capaian ITT.</div></div>';
+   +'<div class="cols">'+grp('Status tujuan, evaluasi menengah',dist(em,'Status_Tujuan'))+grp('Status tujuan, evaluasi akhir',dist(ea,'Status_Tujuan_Akhir'))+'</div>';
+  h+='<div class="card" style="margin:12px 0"><h3>Apakah perencanaan sejalan dengan temuan masalah?</h3><div class="sub" style="line-height:1.5">'
+   +'Tujuan IRP dicocokkan dengan temuan di Data Awal (ragam disabilitas dan epilepsi) dan di Observasi ICF (kunjungan terakhir tiap anak, skala '+MEL_ICF_MIN+' ke atas dianggap temuan berat). '
+   +'Pencocokan memakai kata kunci pada teks tujuan IRP dan aturannya tertulis di js/mel-config.js. '+an.kids+' anak punya IRP, '+an.nDa+' anak punya Data Awal, '+an.nObs+' anak punya Observasi.</div></div>';
+  h+='<div class="card" style="margin-bottom:12px"><h3>1. Kondisi di Data Awal dan tujuan IRP</h3>'
+   +tb(['Jenis tujuan','Anak dengan kondisi di Data Awal','Sudah ada tujuan sejalan','Belum ada tujuan','Tujuan tanpa kondisi di Data Awal'],
+     an.A.map(x=>'<tr><td>'+esc(x.rule.label)+'</td><td>'+x.kondisi+'</td><td>'+x.sejalan+'</td><td>'+x.tanpa+'</td><td>'+x.tujuanTanpaKondisi+'</td></tr>').join(''))+'</div>';
+  h+='<div class="card" style="margin-bottom:12px"><h3>2. Temuan berat di Observasi ICF dan tujuan IRP</h3>'
+   +tb(['Jenis tujuan','Anak dengan temuan berat','Sudah ada tujuan sejalan','Belum ada tujuan','Tujuan tanpa temuan berat'],
+     an.B.map(x=>'<tr><td>'+esc(x.rule.label)+'</td><td>'+x.berat+'</td><td>'+x.sejalan+'</td><td>'+x.tanpa+'</td><td>'+x.tujuanTanpaTemuan+'</td></tr>').join(''))+'</div>';
+  h+='<div class="card" style="margin-bottom:12px"><h3>3. Domain ICF dengan temuan berat</h3>'
+   +(an.C.length?tb(['Domain','Anak temuan berat','Punya tujuan sejalan','Keterangan'],
+     an.C.map(x=>'<tr><td>'+esc(MEL_DOM[x.dom])+'</td><td>'+x.berat+'</td><td>'+(x.ada?x.sejalan:'-')+'</td><td>'+(x.ada?(x.berat-x.sejalan>0?(x.berat-x.sejalan)+' anak belum punya tujuan sejalan':'Semua sudah punya tujuan sejalan'):'Belum ada jenis tujuan IRP untuk domain ini')+'</td></tr>').join('')):'<div class="sub">Tidak ada temuan berat.</div>')+'</div>';
+  if(an.unk) h+='<div class="sub" style="margin-bottom:12px">'+an.unk+' tujuan IRP tidak cocok dengan aturan mana pun, jadi tidak ikut dianalisis.</div>';
+  h+='<div class="card"><h3>Catatan</h3><div class="sub" style="line-height:1.5">Batas "menunjukkan kemajuan" untuk indikator O2.1 belum ditetapkan, jadi status tujuan di atas ditampilkan apa adanya dan belum dihitung sebagai capaian ITT.</div></div>';
   return h;
 }
 function bind3(){ $('#fs').addEventListener('change',e=>{S.f.scn=e.target.value;render();}); }
