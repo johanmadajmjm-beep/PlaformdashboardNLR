@@ -174,6 +174,16 @@ function gapBlock(L){
   return '<div class="kpis" style="margin-bottom:0"><div class="card kpi"><b>'+nob.length+'</b><span>belum pernah pengobatan</span></div><div class="card kpi"><b>'+ntr.length+'</b><span>belum pernah terapi</span></div><div class="card kpi"><b>'+kenaMon+'</b><span>belum keduanya</span></div></div>'
     +'<h3 style="margin-top:12px">Belum terapi per ragam</h3>'+bars(count(ntr,a=>pt(a.ragam)));
 }
+function detLay(L){
+  const sp=(arr,fn)=>{ const m={}; arr.forEach(a=>String(fn(a)||'').split(/[,;]+/).map(v=>v.trim()).filter(Boolean).forEach(v=>{ const k=pt(v); m[k]=(m[k]||0)+1; })); return m; };
+  const ob=L.filter(a=>yes(a.ob)), tr=L.filter(a=>yes(a.tr));
+  const blk=(t,m,n)=>'<h3 style="margin-top:12px">'+t+'</h3>'+bars(m)+'<div class="sub">'+n+'</div>';
+  return blk('Layanan pengobatan',sp(ob,a=>a.obl),ob.length+' anak yang pernah pengobatan')
+    +blk('Fasilitas kesehatan',sp(ob,a=>a.obf),ob.length+' anak yang pernah pengobatan')
+    +blk('Jenis terapi',sp(tr,a=>a.trj),tr.length+' anak yang pernah terapi')
+    +blk('Pelaku terapi',sp(tr,a=>a.trs),tr.length+' anak yang pernah terapi');
+}
+
 function tab3(){
   const mel=S.mode==='mel';
   const base = mel ? S.anak : S.anak.filter(a=>!S.cbrSel||a.cbr===S.cbrSel);
@@ -188,6 +198,7 @@ function tab3(){
   h+='<div class="card"><h3>Distribusi ragam disabilitas</h3>'+bars(count(base,a=>pt(a.ragam)))+'</div>';
   h+='<div class="card"><h3>Cantrill: anak vs pengasuh</h3>'+scatter(base)+'</div>';
   h+='<div class="card"><h3>Gap layanan</h3>'+gapBlock(base)+'</div>';
+  h+='<div class="card"><h3>Rincian pengobatan dan terapi</h3>'+detLay(base)+'</div>';
   if(mel){
     h+='<div class="card" style="grid-column:1/-1"><h3>Ringkasan per CBR Worker</h3>'+perCbr(base)+'</div>';
     h+='<div class="card"><h3>Piramida usia × gender</h3>'+pyramid(base)+'</div>';
