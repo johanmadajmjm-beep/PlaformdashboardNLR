@@ -1,5 +1,21 @@
 (function(){
   var cs = document.currentScript;
+  var root = cs ? cs.src.replace(/js\/sidebar\.js(\?.*)?$/, '') : '';
+  var s = null;
+  try{ s = JSON.parse(localStorage.getItem('sbAuth') || sessionStorage.getItem('sbAuth') || 'null'); }catch(e){}
+  if(s && s.exp && s.exp < Date.now()) s = null;
+  if(!s){
+    try{ localStorage.removeItem('sbAuth'); sessionStorage.removeItem('sbAuth'); }catch(e){}
+    document.documentElement.style.visibility = 'hidden';
+    location.replace(root + 'login.html?next=' + encodeURIComponent(location.pathname + location.search));
+    return;
+  }
+  window.__authUser = s;
+})();
+
+(function(){
+  if(!window.__authUser) return;
+  var cs = document.currentScript;
   var base = cs ? cs.src.replace(/js\/sidebar\.js(\?.*)?$/, '') : '';
   var ITEMS = [{t:'Beranda',h:'index.html'},{t:'Status Anak',h:'pages/worker-status.html'},{g:'Program BEN',c:[{t:'Data Awal',h:'pages/worker-data-awal.html'},{t:'Observasi',h:'pages/worker-obs.html'},{t:'RTL',h:'pages/worker-rtl.html'},{t:'Perencanaan',h:'pages/worker-per.html'},{t:'Buku Harian',h:'pages/worker-diary.html'},{t:'Evaluasi Menengah',h:'pages/worker-eval-menengah.html'},{t:'Evaluasi Akhir',h:'pages/worker-eval-akhir.html'}]},{g:'Program KUBIK',c:[{t:'PPDP KUBIK',h:'pages/worker-ppdp.html'},{t:'SEL',h:'pages/worker-sel.html'}]},{g:'Program MYP',c:[{t:'Logbook MYP',h:'pages/worker-myp.html'},{t:'Rencana MYP',h:'pages/worker-myp-rencana.html'},{t:'Evaluasi MYP',h:'pages/worker-myp-evaluasi.html'}]},{t:'Sistem Rujukan',h:'pages/worker-sr.html'},{t:'Rekap Pengisian',h:'pages/worker-rekap.html'},{t:'MEL',h:'pages/worker-mel.html'}];
   function isActive(h){
@@ -22,6 +38,11 @@
     + '.sb-grp.open i{transform:rotate(90deg)}'
     + '.sb-box{display:flex;flex-direction:column;gap:2px}'
     + '.sb-box[hidden]{display:none}'
+    + '.sb{display:flex;flex-direction:column}'
+    + '.sb-user{margin-top:auto;padding-top:12px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:8px}'
+    + '.sb-user span{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
+    + '.sb-out{background:none;border:1px solid var(--line);border-radius:8px;color:var(--fg);font:inherit;font-size:12px;font-weight:600;padding:6px 10px;cursor:pointer}'
+    + '.sb-out:hover{background:var(--accent-soft)}'
     + '.sb a.sb-sub{padding-left:22px;font-weight:500}'
     + '.sb a.on{background:var(--accent-soft);color:var(--accent)}'
     + '.sb .sb-off{color:var(--muted);opacity:.7;cursor:default}'
@@ -51,7 +72,7 @@
     }).join('');
     var aside = document.createElement('aside');
     aside.className = 'sb'; aside.id = 'sb';
-    aside.innerHTML = '<div class="sb-brand"><b>Dashboard BEN</b><span>NLR Indonesia</span></div><nav>'+nav+'</nav>';
+    aside.innerHTML = '<div class="sb-brand"><b>Dashboard BEN</b><span>NLR Indonesia</span></div><nav>'+nav+'</nav><div class="sb-user"><span>'+(window.__authUser.n||window.__authUser.u)+'</span><button type="button" class="sb-out">Keluar</button></div>';
     var top = document.createElement('div');
     top.className = 'sb-top';
     top.innerHTML = '<button type="button" aria-label="Buka menu" aria-controls="sb">&#9776;</button><b>Dashboard BEN</b>';
@@ -61,6 +82,7 @@
     top.querySelector('button').addEventListener('click', function(){ document.body.classList.toggle('sb-open'); });
     scrim.addEventListener('click', function(){ document.body.classList.remove('sb-open'); });
     aside.addEventListener('click', function(e){
+      if(e.target.closest && e.target.closest('.sb-out')){ try{ localStorage.removeItem('sbAuth'); sessionStorage.removeItem('sbAuth'); }catch(x){} location.href = base + 'login.html'; return; }
       var g = e.target.closest ? e.target.closest('.sb-grp') : null;
       if(g){ var box = g.nextElementSibling, o = box.hasAttribute('hidden'); if(o) box.removeAttribute('hidden'); else box.setAttribute('hidden',''); g.classList.toggle('open', o); g.setAttribute('aria-expanded', o); var m = sbGet(); m[g.getAttribute('data-g')] = o; sbSet(m); return; }
       if(e.target.tagName === 'A') document.body.classList.remove('sb-open');
