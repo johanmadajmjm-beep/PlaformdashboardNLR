@@ -15,7 +15,8 @@
     {t:'SEL Check My Tree', h:'pages/worker-sel.html'},
     {t:'Logbook MYP', h:'pages/worker-myp.html'},
     {t:'Sistem Rujukan', h:'pages/worker-sr.html'},
-    {t:'Rekap Pengisian', h:'pages/worker-rekap.html'}
+    {t:'Rekap Pengisian', h:'pages/worker-rekap.html'},
+    {t:'MEL', h:'pages/worker-mel.html'}
   ];
   function isActive(h){
     if(!h) return false;
