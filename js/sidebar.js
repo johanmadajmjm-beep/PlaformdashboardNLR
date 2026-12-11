@@ -1,25 +1,7 @@
 (function(){
   var cs = document.currentScript;
   var base = cs ? cs.src.replace(/js\/sidebar\.js(\?.*)?$/, '') : '';
-  var ITEMS = [
-    {t:'Beranda', h:'index.html'},
-    {t:'Status Anak', h:'pages/worker-status.html'},
-    {t:'Data Awal', h:'pages/worker-data-awal.html'},
-    {t:'Observasi', h:'pages/worker-obs.html'},
-    {t:'RTL', h:'pages/worker-rtl.html'},
-    {t:'Perencanaan', h:'pages/worker-per.html'},
-    {t:'Buku Harian', h:'pages/worker-diary.html'},
-    {t:'Evaluasi Menengah', h:'pages/worker-eval-menengah.html'},
-    {t:'Evaluasi Akhir', h:'pages/worker-eval-akhir.html'},
-    {t:'PPDP KUBIK', h:'pages/worker-ppdp.html'},
-    {t:'SEL Check My Tree', h:'pages/worker-sel.html'},
-    {t:'Logbook MYP', h:'pages/worker-myp.html'},
-    {t:'Rencana MYP', h:'pages/worker-myp-rencana.html'},
-    {t:'Evaluasi MYP', h:'pages/worker-myp-evaluasi.html'},
-    {t:'Sistem Rujukan', h:'pages/worker-sr.html'},
-    {t:'Rekap Pengisian', h:'pages/worker-rekap.html'},
-    {t:'MEL', h:'pages/worker-mel.html'}
-  ];
+  var ITEMS = [{t:'Beranda',h:'index.html'},{t:'Status Anak',h:'pages/worker-status.html'},{g:'Program BEN',c:[{t:'Data Awal',h:'pages/worker-data-awal.html'},{t:'Observasi',h:'pages/worker-obs.html'},{t:'RTL',h:'pages/worker-rtl.html'},{t:'Perencanaan',h:'pages/worker-per.html'},{t:'Buku Harian',h:'pages/worker-diary.html'},{t:'Evaluasi Menengah',h:'pages/worker-eval-menengah.html'},{t:'Evaluasi Akhir',h:'pages/worker-eval-akhir.html'}]},{g:'Program KUBIK',c:[{t:'PPDP KUBIK',h:'pages/worker-ppdp.html'},{t:'SEL',h:'pages/worker-sel.html'}]},{g:'Program MYP',c:[{t:'Logbook MYP',h:'pages/worker-myp.html'},{t:'Rencana MYP',h:'pages/worker-myp-rencana.html'},{t:'Evaluasi MYP',h:'pages/worker-myp-evaluasi.html'}]},{t:'Sistem Rujukan',h:'pages/worker-sr.html'},{t:'Rekap Pengisian',h:'pages/worker-rekap.html'},{t:'MEL',h:'pages/worker-mel.html'}];
   function isActive(h){
     if(!h) return false;
     if(h === 'index.html') return location.pathname.indexOf('/pages/') === -1;
@@ -34,6 +16,8 @@
     + '.sb nav{display:flex;flex-direction:column;gap:2px}'
     + '.sb a,.sb .sb-off{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:9px 10px;border-radius:8px;color:var(--fg);text-decoration:none;font-weight:600;font-size:13px}'
     + '.sb a:hover{background:var(--accent-soft)}'
+    + '.sb-grp{padding:14px 10px 4px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}'
+    + '.sb a.sb-sub{padding-left:22px;font-weight:500}'
     + '.sb a.on{background:var(--accent-soft);color:var(--accent)}'
     + '.sb .sb-off{color:var(--muted);opacity:.7;cursor:default}'
     + '.sb .sb-off i{font-style:normal;font-size:10px;font-weight:700;border:1px solid var(--line);border-radius:99px;padding:0 6px}'
@@ -53,6 +37,7 @@
 
   function build(){
     var nav = ITEMS.map(function(it){
+      if(it.g) return '<div class="sb-grp">'+it.g+'</div>'+it.c.map(function(c){ return '<a class="sb-sub'+(isActive(c.h)?' on':'')+'" href="'+base+c.h+'"'+(isActive(c.h)?' aria-current="page"':'')+'>'+c.t+'</a>'; }).join('');
       if(!it.h) return '<div class="sb-off">'+it.t+'<i>segera</i></div>';
       return '<a href="'+base+it.h+'"'+(isActive(it.h)?' class="on" aria-current="page"':'')+'>'+it.t+'</a>';
     }).join('');
