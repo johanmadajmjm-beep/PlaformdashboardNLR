@@ -105,20 +105,11 @@ function render(R){
   const ll = Object.keys(lay).map(c=>lay[c]);
   const yt = v => { const x = String(v||'').toLowerCase(); return x==='ya' ? 'Ya' : (x==='tidak' ? 'Tidak' : 'Belum diketahui'); };
   const obat = ll.map(r=>yt(r.Pengobatan_1_Tahun)).concat(rows(R,'LogbookMYP').filter(r=>r.kode_anak).map(r=>yt(r.pengobatan)));
-  const terK = {}; ll.forEach(r=>{ if(String(r.Pernah_Terapi||'').toLowerCase()!=='ya') return; String(r.Jenis_Terapi||'').split(/[,;\n]+/).map(v=>v.trim().toLowerCase()).filter(Boolean).forEach(v=>{ terK[pt(v)]=(terK[pt(v)]||0)+1; }); });
-  const nTer = ll.filter(r=>String(r.Pernah_Terapi||'').toLowerCase()==='ya').length;
-  const ayaS = ll.filter(r=>yt(r.Pengobatan_1_Tahun)==='Ya');
   h += '<div class="cols" style="margin-top:12px">'
     +'<div class="card"><h3>Pengobatan dalam 1 tahun terakhir</h3>'+bars(dist(obat,x=>x))
     +'<div class="sub" style="margin-top:6px">Dari Data Awal (BEN) dan Logbook MYP, '+obat.length+' anak.</div></div>'
-    +'<div class="card"><h3>Jenis layanan pengobatan</h3>'+bars(dist(ayaS,r=>{ const v = String(r.Layanan_Pengobatan||'').toLowerCase(); return v==='medis' ? 'Medis' : (v.indexOf('altern')===0 ? 'Alternatif' : 'Belum diketahui'); }))
-    +'<div class="sub" style="margin-top:6px">Anak BEN yang menjalani pengobatan, '+ayaS.length+' anak.</div></div>'
-    +'</div>';
-  h += '<div class="cols" style="margin-top:12px">'
     +'<div class="card"><h3>Pernah mendapat terapi</h3>'+bars(dist(ll,r=>yt(r.Pernah_Terapi)))
     +'<div class="sub" style="margin-top:6px">Dari Data Awal (BEN), '+ll.length+' anak.</div></div>'
-    +'<div class="card"><h3>Jenis terapi</h3>'+(Object.keys(terK).length?bars(terK):'<div class="sub">Belum ada data. Jenis terapi belum diisi di Data Awal.</div>')
-    +'<div class="sub" style="margin-top:6px">Dari Data Awal (BEN), anak yang pernah mendapat terapi: '+nTer+' anak.</div></div>'
     +'</div>';
 
   h += '<div class="card" style="margin-top:12px"><h3>Per SCN</h3><div class="scroll"><table><thead><tr><th>SCN</th><th>CBR Worker</th><th>Anak</th><th>BEN</th><th>KUBIK</th><th>MYP</th></tr></thead><tbody>'
