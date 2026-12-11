@@ -82,7 +82,6 @@ function render(R){
   const dl = Object.keys(disKode).map(c=>disKode[c]);
 
   let h = '<div class="kpis">'+kpi(scns.length,'SCN')+kpi(nCbr,'CBR Worker')+kpi(ks.length,'anak dampingan')+kpi(prog('BEN'),'anak program BEN')+kpi(prog('KUBIK'),'anak program KUBIK')+kpi(prog('MYP'),'anak program MYP')+'</div>';
-  h += '<div class="sub" style="margin:4px 0 12px">Anak dihitung satu kali per kode anak. Satu anak bisa ikut lebih dari satu program, jadi jumlah per program bisa lebih besar daripada total anak. CBR Worker dihitung dari yang tercatat di form yang sudah diisi.</div>';
 
   h += '<div class="cols">'
     +'<div class="card"><h3>Jenis kelamin</h3>'+bars(dist(ks,k=>k.jk==='laki_laki'?'Laki-laki':(k.jk==='perempuan'?'Perempuan':'Belum diketahui')))+'</div>'
@@ -106,7 +105,7 @@ function render(R){
   const ll = Object.keys(lay).map(c=>lay[c]);
   const yt = v => { const x = String(v||'').toLowerCase(); return x==='ya' ? 'Ya' : (x==='tidak' ? 'Tidak' : 'Belum diketahui'); };
   const obat = ll.map(r=>yt(r.Pengobatan_1_Tahun)).concat(rows(R,'LogbookMYP').filter(r=>r.kode_anak).map(r=>yt(r.pengobatan)));
-  const terK = {}; ll.forEach(r=>{ if(String(r.Pernah_Terapi||'').toLowerCase()!=='ya') return; String(r.Jenis_Terapi||'').split(/[ ,;]+/).filter(Boolean).forEach(v=>{ terK[pt(v)]=(terK[pt(v)]||0)+1; }); });
+  const terK = {}; ll.forEach(r=>{ if(String(r.Pernah_Terapi||'').toLowerCase()!=='ya') return; String(r.Jenis_Terapi||'').split(/[,;\n]+/).map(v=>v.trim().toLowerCase()).filter(Boolean).forEach(v=>{ terK[pt(v)]=(terK[pt(v)]||0)+1; }); });
   const nTer = ll.filter(r=>String(r.Pernah_Terapi||'').toLowerCase()==='ya').length;
   const ayaS = ll.filter(r=>yt(r.Pengobatan_1_Tahun)==='Ya');
   h += '<div class="cols" style="margin-top:12px">'
