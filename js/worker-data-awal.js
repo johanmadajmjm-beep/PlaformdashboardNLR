@@ -36,7 +36,7 @@ async function load(){
       return { kode:p.Kode_Anak, scn:p.SCN, status:p.Status_Anak, nama:p.Nama_Anak, gender:p.Jenis_Kelamin, usia:(p.Usia===''?null:p.Usia),
         desa:p.Desa, ragam:p.Ragam_Disabilitas, level:p.Level_Disabilitas, cbr:p.CBR_Worker,
         sp:p.Cantrill_Anak, sa:p.Cantrill_Pengasuh,
-        nka:p.Anak_Naik_Tangga, tka:p.Anak_Turun_Tangga, nkp:p.Pengasuh_Naik_Tangga, tkp:p.Pengasuh_Turun_Tangga,
+        pg:p.Nama_Pengasuh, spg:p.Status_Pengasuh, nka:p.Anak_Naik_Tangga, tka:p.Anak_Turun_Tangga, nkp:p.Pengasuh_Naik_Tangga, tkp:p.Pengasuh_Turun_Tangga,
         tl:g.Tanggal_Lahir, kampung:g.Kampung_Dusun, ep:d.Epilepsi,
         ob:l.Pengobatan_1_Tahun, obf:l.Fasilitas_Kesehatan, obl:l.Layanan_Pengobatan,
         tr:l.Pernah_Terapi, trj:l.Jenis_Terapi, trs:l.Pelaku_Terapi, gu:guOf(p.Usia) };
@@ -115,7 +115,7 @@ function tab2(){
   +'<div class="card"><h3>Profil</h3><dl class="kv">'
     +'<dt>Tanggal lahir</dt><dd>'+esc(a.tl||'-')+'</dd><dt>Ragam</dt><dd>'+esc(pt(a.ragam)||'-')+'</dd>'
     +'<dt>Level dukungan</dt><dd>'+esc(pt(a.level)||'-')+'</dd><dt>Epilepsi</dt><dd>'+(a.ep?(yes(a.ep)?'Ya':'Tidak'):'-')+'</dd>'
-    +'<dt>CBR Worker</dt><dd>'+esc(pt(a.cbr)||'-')+'</dd></dl>'
+    +'<dt>CBR Worker</dt><dd>'+esc(pt(a.cbr)||'-')+'</dd><dt>Pengasuh</dt><dd>'+esc(a.pg||'-')+(a.spg?' · '+esc(pt(a.spg)):'')+'</dd></dl>'
     +'<h3 style="margin-top:14px">Layanan</h3><dl class="kv">'
     +'<dt>Pengobatan</dt><dd>'+(yes(a.ob)?'Pernah'+(a.obf?' · '+esc(a.obf):'')+(a.obl?' · '+esc(pt(a.obl)):''):'<span class="badge warn">Belum pernah</span>')+'</dd>'
     +'<dt>Terapi</dt><dd>'+(yes(a.tr)?'Pernah'+(a.trj?' · '+esc(a.trj):'')+(a.trs?' · '+esc(a.trs):''):'<span class="badge warn">Belum pernah</span>')+'</dd></dl>'
