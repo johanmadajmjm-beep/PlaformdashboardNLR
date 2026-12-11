@@ -36,8 +36,8 @@ function buildAnak(rows, prof){
     const p=prof[r.Kode_Anak]||{};
     const a=m[r.Kode_Anak]||(m[r.Kode_Anak]={kode:r.Kode_Anak,nama:p.Nama_Anak||'',scn:p.SCN||r.SCN||'',cbr:p.CBR_Worker||r.CBR_Worker||'',desa:p.Desa||'',plans:[]});
     let pl=a.plans.find(x=>x.sub===r.Tanggal_Submit);
-    if(!pl){ pl={sub:r.Tanggal_Submit||'',status:r.Status_Anak||'',pa:r.Prioritas_Anak,pk:r.Prioritas_Keluarga,pc:r.Prioritas_CBR_Worker,ks:r.Kesepakatan_Prioritas,t:[]}; a.plans.push(pl); }
-    pl.t.push({no:tujuanNo(r.Tujuan_Ke,pl.t.length+1),tujuan:r.Tujuan,kb:r.Kebutuhan_Prioritas,aktor:r.Aktor,bagaimana:r.Bagaimana,dimana:r.Dimana,kapan:r.Kapan,abc:r.Rencana_Aksi_ABC,ind:r.Indikator_Kemajuan,hasil:r.Hasil_Diharapkan});
+    if(!pl){ pl={sub:r.Tanggal_Submit||'',status:r.Status_Anak||'',cd:r.Catatan_Diskusi_Prioritas,lok:r.Lokasi_Penyusunan,pa:r.Prioritas_Anak,pk:r.Prioritas_Keluarga,pc:r.Prioritas_CBR_Worker,ks:r.Kesepakatan_Prioritas,t:[]}; a.plans.push(pl); }
+    pl.t.push({no:tujuanNo(r.Tujuan_Ke,pl.t.length+1),tujuan:r.Tujuan,kb:r.Kebutuhan_Prioritas,aktor:r.Aktor,bagaimana:r.Bagaimana,dimana:r.Dimana,kapan:r.Kapan,abc:r.Rencana_Aksi_ABC,rp:r.Rencana_Per_Aktor,ind:r.Indikator_Kemajuan,hasil:r.Hasil_Diharapkan});
   });
   const out=Object.keys(m).map(k=>m[k]);
   out.forEach(a=>{ a.plans.sort((x,y)=>String(x.sub).localeCompare(String(y.sub))); a.plans.forEach(p=>p.t.sort((x,y)=>x.no-y.no)); });
@@ -97,13 +97,13 @@ function tab2(){
    +(a.plans.length>1?'<div class="row" style="margin:10px 0 0;align-items:center"><label class="sub" for="pi">Rencana</label><select id="pi">'+a.plans.map((x,i)=>'<option value="'+i+'"'+(i===pi?' selected':'')+'>disusun '+esc(x.sub||'-')+' · '+x.t.length+' tujuan</option>').join('')+'</select></div>':'<div class="sub" style="margin-top:6px">Disusun '+esc(p.sub||'-')+(p.status?' · status anak: '+esc(pt(p.status)):'')+'</div>')
    +'</div><div class="cols">'
    +'<div class="card" style="grid-column:1/-1"><h3>Prioritas</h3><div class="scroll"><table>'
-   +field('Prioritas anak',p.pa)+field('Prioritas keluarga',p.pk)+field('Prioritas CBR Worker',p.pc)+field('Kesepakatan prioritas',p.ks)
+   +field('Prioritas anak',p.pa)+field('Prioritas keluarga',p.pk)+field('Prioritas CBR Worker',p.pc)+field('Kesepakatan prioritas',p.ks)+field('Catatan diskusi prioritas',p.cd)+field('Lokasi penyusunan rencana',p.lok)
    +'</table></div></div>';
   p.t.forEach(t=>{
     h+='<div class="card"><h3>Tujuan '+t.no+' <span class="sub">'+txt(t.tujuan)+'</span></h3><div class="scroll"><table>'
      +field('Kebutuhan prioritas',t.kb)
      +'<tr><th>Pihak terlibat</th><td class="note">'+(t.aktor?String(t.aktor).split(/\s+/).map(x=>'<span class="badge">'+esc(pt(x))+'</span>').join(' '):'-')+'</td></tr>'
-     +field('Bagaimana',t.bagaimana)+field('Dimana',t.dimana)+field('Kapan',t.kapan)
+     +'<tr><th style="width:38%">Rencana per pihak</th><td style="white-space:pre-line">'+txt(t.rp)+'</td></tr>'+field('Bagaimana',t.bagaimana)+field('Dimana',t.dimana)+field('Kapan',t.kapan)
      +field('Rencana aksi (ABC)',t.abc)+field('Indikator kemajuan',t.ind)+field('Hasil diharapkan',t.hasil)
      +'</table></div></div>';
   });
