@@ -37,7 +37,7 @@ function buildAnak(R){
     const f=t[0]||{};
     return {kode:k,nama:r.Nama_Anak||'',st:String(r.Status_Anak||f.Status_Anak||'').toLowerCase(),
       scn:r.SCN||f.SCN||'',cbr:r.CBR_Worker||f.CBR_Worker||'',tujuan:t,
-      skor:avg(t.map(x=>x.Skor_Akhir)),rek:f.Keputusan_IRP||'',alasanRek:f.Alasan_Keputusan_IRP||'',tgl:f.Tanggal_Submit||''};
+      skor:avg(t.map(x=>x.Skor_Akhir)),rek:f.Keputusan_IRP||'',rs:f.Ringkasan_Perubahan_Anak||'',kb:f.Perubahan_Kebutuhan||'',ri:f.Riwayat_Intervensi||'',rt:f.Rujukan_Terbuka||'',rtl:f.Rencana_Tindak_Lanjut_IRP||'',alasanRek:f.Alasan_Keputusan_IRP||'',tgl:f.Tanggal_Submit||''};
   });
 }
 
@@ -95,7 +95,7 @@ function tab2(){
      +field('Perbandingan awal dan akhir',t.Perbandingan_Awal_Akhir)+field('Penjelasan pencapaian',t.Penjelasan_Pencapaian)+field('Alasan belum tercapai',t.Alasan_Belum_Tercapai)+field('Saran tindak lanjut',t.Saran_Tindak_Lanjut)
      +'</table></div></div>';
   });
-  h+='<div class="card"><h3>Keputusan IRP</h3><div class="scroll"><table>'+field('Keputusan',rekLbl(a.rek))+field('Alasan',a.alasanRek)+'</table></div></div>';
+  h+='<div class="card" style="margin-bottom:12px"><h3>Ringkasan, kebutuhan dan intervensi</h3><div class="scroll"><table>'+field('Ringkasan perubahan kondisi anak',a.rs)+field('Perubahan kebutuhan anak dan keluarga',a.kb)+field('Riwayat intervensi',a.ri)+field('Rujukan yang masih terbuka',a.rt)+'</table></div></div>';h+='<div class="card"><h3>Keputusan IRP</h3><div class="scroll"><table>'+field('Keputusan',rekLbl(a.rek))+field('Alasan',a.alasanRek)+field('Rencana tindak lanjut',a.rtl)+'</table></div></div>';
   return h;
 }
 function bind2(){ const b=$('#back'); if(b) b.addEventListener('click',()=>{S.tab=1;render();}); }
