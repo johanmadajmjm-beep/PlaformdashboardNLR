@@ -14,6 +14,8 @@
     {t:'PPDP KUBIK', h:'pages/worker-ppdp.html'},
     {t:'SEL Check My Tree', h:'pages/worker-sel.html'},
     {t:'Logbook MYP', h:'pages/worker-myp.html'},
+    {t:'Rencana MYP', h:'pages/worker-myp-rencana.html'},
+    {t:'Evaluasi MYP', h:'pages/worker-myp-evaluasi.html'},
     {t:'Sistem Rujukan', h:'pages/worker-sr.html'},
     {t:'Rekap Pengisian', h:'pages/worker-rekap.html'},
     {t:'MEL', h:'pages/worker-mel.html'}
