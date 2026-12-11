@@ -1,7 +1,8 @@
 /* Konfigurasi login UJI COBA (frontend saja, belum mengamankan data).
-   Tiap akun: u = nama pengguna (huruf kecil), n = nama tampilan,
-   h = SHA-256 hex dari teks "nama_pengguna:kata_sandi". Kata sandi tidak disimpan di sini. */
+   Keamanan sungguhan dikerjakan di tahap akhir pembangunan dashboard.
+   Tiap akun: u = nama pengguna (huruf kecil), p = kata sandi, n = nama tampilan. */
 window.AUTH_TTL_HOURS = 12;
+window.AUTH_ADMIN = { wa: '6285333068814', waTampil: '0853-3306-8814', email: 'johanmada.jm.jm@gmail.com' };
 window.AUTH_USERS = [
-  { u: 'admin', n: 'Administrator', h: 'd2722281f0b13a97ebc4321d6a489e6821c209fb5cb5d12c88c416683978051b' }
+  { u: 'paparock', p: 'logbook26', n: 'Paparock' }
 ];
