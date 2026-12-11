@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tentang - BEN SCN</title>
+<link rel="stylesheet" href="../css/worker-data-awal.css">
+<style>
+.ab{display:grid;gap:14px}
+.ab .lead{font-size:15px;line-height:1.65;margin:0}
+.ab h3{display:flex;align-items:center;gap:8px}
+.grp{margin:0 0 10px}.grp:last-child{margin:0}
+.grp b{display:block;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:5px}
+.pl{display:flex;flex-wrap:wrap;gap:6px}
+.pl span{font-size:12px;padding:3px 9px;border-radius:99px;background:var(--accent-soft);color:var(--accent);font-weight:600}
+.flow{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.flow li{display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:start;font-size:13px}
+.flow i{font-style:normal;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--accent);color:#fff;font-weight:700;font-size:13px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .flow i,:root:not([data-theme="light"]) .av{color:#08302f}}
+:root[data-theme="dark"] .flow i,:root[data-theme="dark"] .av{color:#08302f}
+.flow b{display:block;font-size:13px}
+.flow span{color:var(--muted)}
+.dev{display:grid;grid-template-columns:72px 1fr;gap:16px;align-items:start}
+.av{width:72px;height:72px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#0f6e6e,#1f8a86);color:#fff;font-size:24px;font-weight:800}
+.dev h2{margin:0;font-size:18px}
+.dev .role{color:var(--muted);font-size:13px;margin:2px 0 10px}
+.ct{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.ct a{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;color:var(--fg);text-decoration:none;font-size:13px;font-weight:600;word-break:break-all}
+.ct a:hover{background:var(--accent-soft)}
+.ct svg{width:18px;height:18px;flex:none;stroke:var(--accent);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.foot{text-align:center;color:var(--muted);font-size:12px;padding:6px 0 0}
+@media (max-width:520px){.dev{grid-template-columns:1fr}.av{width:60px;height:60px;font-size:20px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Tentang</h1>
+  <div class="sub">Informasi aplikasi dan pengembang</div>
+</header>
+<main class="ab">
+  <div class="card">
+    <h3>Dashboard Building Effective Network</h3>
+    <p class="lead">Dashboard ini dipakai untuk memantau program Building Effective Network (BEN), beserta program KUBIK dan MYP, yang mendampingi anak dengan disabilitas di SCN-SCN dampingan NLR Indonesia. Data dikumpulkan oleh CBR Worker lewat formulir lapangan, lalu dirangkum agar perkembangan setiap anak dan kinerja program bisa dibaca di satu tempat.</p>
+  </div>
+
+  <div class="cols">
+    <div class="card">
+      <h3>Isi dashboard</h3>
+      <div class="grp"><b>Umum</b><div class="pl"><span>Beranda</span><span>Status Anak</span><span>Sistem Rujukan</span><span>Rekap Pengisian</span><span>MEL</span></div></div>
+      <div class="grp"><b>Program BEN</b><div class="pl"><span>Data Awal</span><span>Observasi</span><span>RTL</span><span>Perencanaan</span><span>Buku Harian</span><span>Evaluasi Menengah</span><span>Evaluasi Akhir</span></div></div>
+      <div class="grp"><b>Program KUBIK</b><div class="pl"><span>PPDP KUBIK</span><span>SEL</span></div></div>
+      <div class="grp"><b>Program MYP</b><div class="pl"><span>Logbook MYP</span><span>Rencana MYP</span><span>Evaluasi MYP</span></div></div>
+    </div>
+    <div class="card">
+      <h3>Alur data</h3>
+      <ol class="flow">
+        <li><i>1</i><div><b>Pengumpulan</b><span>CBR Worker mengisi formulir lapangan di KoboToolbox.</span></div></li>
+        <li><i>2</i><div><b>Sinkronisasi</b><span>Data ditarik otomatis secara berkala, sekitar tiap 5 menit.</span></div></li>
+        <li><i>3</i><div><b>Pengolahan</b><span>Data mentah dirapikan menjadi tabel ringkasan per topik.</span></div></li>
+        <li><i>4</i><div><b>Tampilan</b><span>Dashboard membaca tabel ringkasan dan menyajikannya per halaman.</span></div></li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Pengembang</h3>
+    <div class="dev">
+      <div class="av" aria-hidden="true">PR</div>
+      <div>
+        <h2>Rafael Johantrisno Mada</h2>
+        <div class="role">Dikenal sebagai Papa Rock</div>
+        <dl class="kv">
+          <dt>Peran</dt><dd>MEL Officer (Monitoring, Evaluation, and Learning) Program BEN, SCN Manggarai</dd>
+          <dt>Lembaga</dt><dd>Yayasan Ayo Indonesia / NLR Indonesia</dd>
+          <dt>Lokasi</dt><dd>Kabupaten Manggarai, Nusa Tenggara Timur</dd>
+        </dl>
+        <div class="ct" id="ct"></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot">Dashboard Building Effective Network · NLR Indonesia</div>
+</main>
+</div>
+<script src="../js/auth-config.js"></script>
+<script>
+(function(){
+  var A=window.AUTH_ADMIN||{}, h='';
+  if(A.wa) h+='<a href="https://wa.me/'+A.wa+'"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 1-13.4 7.8L3 21l1.3-4.4A9 9 0 1 1 21 12z"/></svg>WhatsApp '+(A.waTampil||A.wa)+'</a>';
+  if(A.email) h+='<a href="mailto:'+A.email+'"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>'+A.email+'</a>';
+  document.getElementById('ct').innerHTML=h;
+})();
+</script>
+<script src="../js/sidebar.js"></script>
+</body>
+</html>
